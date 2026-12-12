@@ -604,7 +604,7 @@ a[href^="tel"],a[href^="mailto"]{color:var(--tint)}
 .x{position:relative}.x::before{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.panel .px::before{position:absolute}
 @media(prefers-color-scheme:dark){.panel .px{background:rgba(44,44,46,.94)!important;color:#fff!important}}
 @media(max-width:600px){
-  #sheet .panel,.sheet .panel{max-height:88vh;max-height:calc(100dvh - 64px)}
+  #sheet .panel,.sheet .panel{max-height:88vh;max-height:calc(100dvh - 64px);max-height:calc(min(100dvh, var(--vvh, 100dvh)) - 64px)}
   .sheet .panel{border-radius:28px 28px 0 0}
   .sheet.open .panel{animation:sayfaGel .42s cubic-bezier(.2,.9,.25,1)}
   @keyframes sayfaGel{from{transform:translateY(100%)}}
@@ -1315,10 +1315,16 @@ function pboxHTML(){const {sub}=totals();
 function uyeHepsi(){
   $("#ubtn").innerHTML=UYE?`★ <b>${tl(UYE.puan||0)}</b>`:`★ <span class="ul">Puan kazan</span>`;
   $("#ubtn").setAttribute("aria-label",UYE?`Puanlarım: ${tl(UYE.puan||0)}`:"Puan kazan, giriş yap");
-  if($("#usheet").classList.contains("open"))$("#uye").innerHTML=uyeHTML();
+  if($("#usheet").classList.contains("open")){$("#uye").innerHTML=uyeHTML();if(window.__uyeSon!==!!UYE){const sc=$("#usheet .scroll");if(sc)sc.scrollTop=0}}window.__uyeSon=!!UYE;
   $("#pbox").innerHTML=pboxHTML();kayitliCiz();adrKayCiz();
   if(UYE){if(!$("#ad").value&&UYE.ad)$("#ad").value=UYE.ad;if(!$("#tel").value&&UYE.tel)$("#tel").value=telGoster(UYE.tel)}
 }
+// iOS: klavye kapanınca sayfa yukarıda kalıp alttan açılan pencere ekranın üstüne taşıyordu
+(function(){let y0=null,t=0;const vv=window.visualViewport;
+  const h=()=>document.documentElement.style.setProperty("--vvh",(vv?vv.height:innerHeight)+"px");h();if(vv)vv.addEventListener("resize",h);addEventListener("resize",h);
+  document.addEventListener("focusin",e=>{if(e.target.closest&&e.target.closest(".sheet")&&y0===null)y0=scrollY;clearTimeout(t)});
+  document.addEventListener("focusout",e=>{if(!(e.target.closest&&e.target.closest(".sheet")))return;clearTimeout(t);
+    t=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest(".sheet")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(y0!==null){scrollTo(scrollX,y0);y0=null}h()},120)})})();
 function uyeAc(){U_.hata="";U_.kvkkAcik=false;$("#uye").innerHTML=uyeHTML();$("#usheet").classList.add("open");document.body.style.overflow="hidden";if(UYE){hesapYenile();sadakatYukle()}setTimeout(()=>{const i=$("#uye input");if(i)i.focus()},60)}
 $("#ubtn").onclick=uyeAc;
 $("#tb-menu").onclick=()=>{if(document.body.classList.contains("co"))go("menu");scrollTo({top:0,behavior:"smooth"})};
