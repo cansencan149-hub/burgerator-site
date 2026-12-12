@@ -998,6 +998,7 @@ async function pinOku(){if(!MAP||!GEO||!pinAktif)return;const c=MAP.getCenter(),
     mhAyarla(mah,ilce,p);
   }catch(e){MHUYUM=null}
   mhKontrol()}
+function bKapali(i){return i!==""&&i!=null&&!!BOLGE[+i]&&!!BOLGE[+i][4]}function bKapaliMsj(i){return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi'ne şu an paket servis veremiyoruz. Sipariş için 0212 555 05 15'i arayabilirsiniz.`}
 function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML="";
   if(!KONUM){h.textContent="";return}
   const m=MHUYUM,km=uzak(KONUM);
@@ -1007,6 +1008,8 @@ function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML
   h.style.color="";
   if(m.idx<0){h.className="hint";h.style.color="var(--bad)";h.textContent=`Bu adres (${ad}${m.ilce?", "+m.ilce:""}) paket servis bölgemizde değil. Sipariş için 0212 555 05 15'i arayabilirsiniz.`;
     if(st.mh!==""||MHSEC){st.mh="";MHMAN=null;MHOTO=false;MHSEC=false;save();render()}return}
+  if(bKapali(m.idx)){h.className="hint";h.style.color="var(--bad)";h.textContent=bKapaliMsj(m.idx);
+    if(st.mh!==""){st.mh="";MHMAN=null;MHOTO=false;save();render()}return}
   if(String(m.idx)!==String(st.mh)){
     if(MHMAN&&String(MHMAN)===String(st.mh)){h.className="hint";h.textContent=`Pin ${ad} Mahallesi'nde, siz ${BOLGE[+st.mh][1].replace(/ Mh\.$/,"")} seçtiniz.`;
       f.hidden=false;f.innerHTML=`<button type="button" id="mhal">Mahalleyi ${esc(ad)} yap (min. ${BOLGE[m.idx][2]} ₺)</button>`;
@@ -1015,6 +1018,7 @@ function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML
   h.className="hint ok";h.textContent=`Konum doğrulandı: ${ad} Mahallesi.`}
 function pinEngel(){if(!GKEY||!KONUM||!MHUYUM||!MHUYUM.ad)return "";const m=MHUYUM;
   if(m.disari||m.idx<0)return "Bu adrese paket servisimiz yok. Sipariş için 0212 555 05 15'i arayabilirsiniz.";
+  if(bKapali(m.idx))return bKapaliMsj(m.idx);
   if(m.idx>=0&&String(m.idx)!==String(st.mh))return "Haritadaki pin seçtiğiniz mahallede değil. Pini düzeltin veya mahalleyi değiştirin.";return ""}
 // adres tahmini
 function oneriUygun(x){const parca=(x.secondaryText?.text||"").split(/[,\/]/).map(t=>t.trim()).filter(Boolean);
@@ -1061,7 +1065,7 @@ function mhListe(){$("#mh").innerHTML='<option value="">Mahallenizi seçin</opti
 $("#mh").value=st.mh}
 mhListe();
 // Panelden değişen min. tutar / süre / kapalı mahalleler (panel.burgerator.com.tr)
-fetch(API+"/bolgeler").then(r=>r.json()).then(L=>{if(!Array.isArray(L))return;for(const x of L){const b=BOLGE[x.i];if(!b||b[1]!==x.mahalle)continue;b[2]=x.min;b[3]=x.sure;b[4]=!!x.kapali}mhListe();try{render()}catch(e){}}).catch(()=>{});
+fetch(API+"/bolgeler").then(r=>r.json()).then(L=>{if(!Array.isArray(L))return;for(const x of L){const b=BOLGE[x.i];if(!b||b[1]!==x.mahalle)continue;b[2]=x.min;b[3]=x.sure;b[4]=!!x.kapali}mhListe();try{render();mhKontrol()}catch(e){}}).catch(()=>{});
 let MHMAN=null;
 $("#mh").onchange=e=>{if(GKEY&&KONUM&&MHUYUM&&MHUYUM.ad&&(MHUYUM.idx<0||MHUYUM.disari)){e.target.value="";st.mh="";mhKontrol();return}st.mh=e.target.value;MHMAN=st.mh||null;MHOTO=false;if(st.mh!=="")MHSEC=false;save();render();mhKontrol()};
 
@@ -1493,7 +1497,7 @@ async function send(){
   const masa=st.mode==="masa";
   if(masa){if(MASA&&MASA.acik===false)err=MASA.mesaj||"Masadan sipariş şu an kapalı.";else if(tel&&!/^[2-5]\d{9}$/.test(tel))err="Telefonu 05xx xxx xx xx şeklinde yazın ya da boş bırakın."}
   else if(!ad)err="Adınızı yazın.";else if(!/^[2-5]\d{9}$/.test(tel))err="Telefonu 05xx xxx xx xx şeklinde yazın.";
-  else if(st.mode==="paket"&&st.mh==="")err=GKEY?"Adresinizi yazın, mahalle otomatik belirlenir (ya da listeden seçin).":"Mahallenizi seçin.";else if(st.mode==="paket"&&$("#sokak").value.trim().length<3)err="Cadde / sokak adını yazın.";
+  else if(st.mode==="paket"&&bKapali(st.mh))err=bKapaliMsj(st.mh);else if(st.mode==="paket"&&st.mh==="")err=GKEY?"Adresinizi yazın, mahalle otomatik belirlenir (ya da listeden seçin).":"Mahallenizi seçin.";else if(st.mode==="paket"&&$("#sokak").value.trim().length<3)err="Cadde / sokak adını yazın.";
   else if(st.mode==="paket"&&!$("#bina").value.trim())err="Bina numarasını yazın.";
   else if(st.mode==="paket"&&!$("#daire").value.trim())err="Daire numarasını yazın.";
   else if(st.mode==="paket"&&GKEY&&!KONUM)err="Adresinizi önerilerden seçin veya haritada pini kapınıza getirin.";
