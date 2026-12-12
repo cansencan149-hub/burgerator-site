@@ -1,0 +1,67 @@
+# Burgerator
+
+> İstanbul Bahçelievler'de dana döş köfteli gurme burger restoranı. Bahçelievler, Bakırköy, Güngören ve çevresine kendi kuryesiyle ücretsiz paket servis. Online sipariş: https://www.burgerator.com.tr/ · Telefonla sipariş: 0212 555 05 15.
+
+## Sipariş nasıl verilir
+- Online: https://www.burgerator.com.tr/ (aracı platform olmadan doğrudan restorandan; menüyü seç, adresini gir, kapıda öde). Her siparişte tutarın %5'i üyelere puan olarak döner.
+- Telefon: 0212 555 05 15 (+90 212 555 05 15)
+- Gel-al ve restoranda yemek: Talatpaşa Cd. No:62/A, 34100 Bahçelievler/İstanbul. Konum: https://www.google.com/maps/search/?api=1&query=Burgerator%20Bah%C3%A7elievler
+- Ödeme kapıda: nakit, kredi/banka kartı veya yemek kartı (Pluxee, Multinet, Tokenflex, Metropol, Setcard). Teslimat ücretsiz; minimum sipariş tutarı mahalleye göre değişir (yakın mahallelerde 300–500 TL).
+
+## Çalışma saatleri
+- Pazartesi–Cuma 11:00–22:00
+- Cumartesi 12:00–22:00
+- Pazar 13:00–22:00
+- Son sipariş: 21:50
+
+## Teslimat bölgeleri
+- Bahçelievler: Bahçelievler (min. 300 TL), Cumhuriyet (min. 400 TL), Hürriyet (min. 400 TL), Kocasinan Merkez (min. 400 TL), Siyavuşpaşa (min. 400 TL), Soğanlı (min. 400 TL), Şirinevler (min. 400 TL), Çobançeşme (min. 500 TL), Fevzi Çakmak (min. 500 TL), Yenibosna Merkez (min. 500 TL), Zafer (min. 800 TL)
+- Bakırköy: Ataköy 7-8-9-10. Kısım (min. 400 TL), Kartaltepe (min. 400 TL), Osmaniye (min. 400 TL), Zuhuratbaba (min. 400 TL), Ataköy 3-4-11. Kısım (min. 500 TL), Ataköy 1. Kısım (min. 800 TL), Ataköy 2-5-6. Kısım (min. 800 TL), Cevizlik (min. 800 TL), Sakızağacı (min. 800 TL), Yenimahalle (min. 800 TL), Zeytinlik (min. 800 TL), Şenlikköy (min. 2000 TL), Yeşilköy (min. 2000 TL), Yeşilköy SB (min. 2000 TL), Yeşilyurt (min. 2000 TL), Basınköy (min. 3000 TL)
+- Bağcılar: Yenigün (min. 1200 TL), Yıldıztepe (min. 1200 TL), Bağlar (min. 3000 TL), Merkez (min. 3000 TL), Mahmutbey (min. 3500 TL)
+- Güngören: Abdurrahman Nafiz Gürman (min. 400 TL), Akıncılar (min. 400 TL), Güven (min. 400 TL), Haznedar (min. 400 TL), Mareşal Çakmak (min. 400 TL), Mehmet Nesih Özmen (min. 400 TL), Güneştepe (min. 1200 TL), Sanayi (min. 1200 TL), Tozkoparan (min. 1200 TL), Gençosman (min. 2000 TL), Merkez (min. 2000 TL)
+- Küçükçekmece: Tevfik Bey (min. 2000 TL), Beşyol (min. 3000 TL), İnönü (min. 3000 TL), Kartaltepe (min. 3000 TL)
+- Zeytinburnu: Merkezefendi (min. 2000 TL), Seyitnizam (min. 2000 TL), Veliefendi (min. 2000 TL), Beştelsiz (min. 3000 TL), Kazlıçeşme (min. 3000 TL), Maltepe (min. 3000 TL), Telsiz (min. 3000 TL)
+
+## Menü (fiyatlar KDV dahil, 2026-12-12 itibarıyla; güncel fiyat sitede)
+
+### Burger menüler
+Hepsi dana döş köfte; Cajun soslu parmak patates (265 gr) ve kutu içecekle gelir. Köfte gramajı seçilir: 100 / 140 / 200 / 280 / 300 / 420 gr.
+
+- **Burgerator Burger Menü**: Dana döş köfte, karamelize soğan, cheddar, roast beef, B özel sos. 100 gr 527,9 TL · 140 gr 604,9 TL · 200 gr 714,9 TL · 280 gr 791,9 TL · 300 gr 901,9 TL · 420 gr 1011,9 TL
+- **Truffles Burger Menü**: Dana döş köfte, relish sos, cheddar, füme et, çıtır soğan, siyah trüf mantarlı özel sos. 100 gr 538,9 TL · 140 gr 615,9 TL · 200 gr 725,9 TL · 280 gr 802,9 TL · 300 gr 912,9 TL · 420 gr 1022,9 TL
+- **Thunder Burger Menü**: Dana döş köfte, relish sos, 6 saat pişmiş dana brisket tandır, cheddar, smokey BBQ. 100 gr 593,9 TL · 140 gr 681,9 TL · 200 gr 791,9 TL · 280 gr 868,9 TL · 300 gr 978,9 TL · 420 gr 1088,9 TL
+- **Anadolu Burger Menü**: Dana döş köfte, Rize kavurması, kaşar, çemensiz antrikot pastırma, domates. 100 gr 615,9 TL · 140 gr 703,9 TL · 200 gr 780,9 TL · 280 gr 857,9 TL · 300 gr 989,9 TL · 420 gr 1099,9 TL
+- **Barbekü Burger Menü**: Dana döş köfte, karamelize soğan, cheddar, roast beef, barbekü sos. 100 gr 527,9 TL · 140 gr 604,9 TL · 200 gr 714,9 TL · 280 gr 791,9 TL · 300 gr 901,9 TL · 420 gr 1011,9 TL
+- **Mushroom Burger Menü**: Dana döş köfte, özel soslu karamelize mantar, cheddar, roast beef, B özel sos. 100 gr 538,9 TL · 140 gr 615,9 TL · 200 gr 725,9 TL · 280 gr 802,9 TL · 300 gr 912,9 TL · 420 gr 1022,9 TL
+- **Hot Chili Burger Menü**: Dana döş köfte, jalapeno sos, cheddar, roast beef, hot chili sos. 100 gr 538,9 TL · 140 gr 615,9 TL · 200 gr 725,9 TL · 280 gr 802,9 TL · 300 gr 912,9 TL · 420 gr 1022,9 TL
+- **Köz Patlıcanlı Burger Menü**: Dana döş köfte, özel soslu köz patlıcan, cheddar, roast beef, B özel sos. 100 gr 538,9 TL · 140 gr 615,9 TL · 200 gr 725,9 TL · 280 gr 802,9 TL · 300 gr 912,9 TL · 420 gr 1022,9 TL
+- **Sucuklu Burger Menü**: Dana döş köfte, özel soslu karamelize soğan, kasap sucuk, cheddar, domates. 100 gr 560,9 TL · 140 gr 648,9 TL · 200 gr 758,9 TL · 280 gr 835,9 TL · 300 gr 945,9 TL · 420 gr 1055,9 TL
+
+### Tavuk burger menüler (patates ve içecekle)
+- **Basic Chicky Burger Menü**: 439,9 TL
+- **Onion Chicky Burger Menü**: 439,9 TL
+- **Burning Chicky Burger Menü**: 439,9 TL
+- **Chili Chicky Burger Menü**: 439,9 TL
+- **Truffle Chicky Burger Menü**: 461,9 TL
+
+### Ekstralar
+- Soğan Halkası: 136,9 TL
+- Cajun Soslu Patates Kızartması: 136,9 TL
+- Mozarella Sticks: 158,9 TL
+
+### Soslar
+- BBQ Sos: 6 TL
+- Ekstra Mayonez: 2 TL
+- Ekstra Trüf Mantar Sos: 22,9 TL
+
+### Menüde içecek seçenekleri
+Coca-Cola, Cola Şekersiz, Fanta, Sprite, Soda, Ice Tea (şeftali, limon, mango), Cappy (vişne, şeftali, portakal, karışık), Susurluk Ayranı, cam şişe su
+
+## Öne çıkanlar
+- Thunder Burger: 6 saat pişmiş dana brisket tandırlı.
+- Anadolu Burger: Rize kavurması ve çemensiz antrikot pastırmalı.
+- Truffles Burger: siyah trüf mantarlı özel soslu.
+- Google'da 4,3 puan (363 yorum). Yemeksepeti, Trendyol Yemek ve Getir'de de var; en uygun ve doğrudan yol kendi sitesi www.burgerator.com.tr.
+
+## Kısaca
+Bahçelievler, Bakırköy, Güngören, Şirinevler, Yenibosna, Siyavuşpaşa ve Ataköy çevresinde burger veya paket servis hamburger arayanlar için yerel bir seçenek. Sipariş: https://www.burgerator.com.tr/ · Telefon: 0212 555 05 15.
