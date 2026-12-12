@@ -604,7 +604,7 @@ a[href^="tel"],a[href^="mailto"]{color:var(--tint)}
 .x{position:relative}.x::before{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.panel .px::before{position:absolute}
 @media(prefers-color-scheme:dark){.panel .px{background:rgba(44,44,46,.94)!important;color:#fff!important}}
 @media(max-width:600px){
-  #sheet .panel{max-height:88vh;max-height:calc(100dvh - 64px)}
+  #sheet .panel,.sheet .panel{max-height:88vh;max-height:calc(100dvh - 64px)}
   .sheet .panel{border-radius:28px 28px 0 0}
   .sheet.open .panel{animation:sayfaGel .42s cubic-bezier(.2,.9,.25,1)}
   @keyframes sayfaGel{from{transform:translateY(100%)}}
