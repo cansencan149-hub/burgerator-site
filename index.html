@@ -479,15 +479,15 @@ body.bos .mbar{display:none!important}
 #v-co .box{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0}
 #v-co .box h2{font-size:34px;line-height:41px;margin:4px 0 6px}
 .gh{font-size:13px;line-height:18px;text-transform:uppercase;color:var(--l2);margin:22px 16px 7px;letter-spacing:0;font-weight:400}
-#addr,#form>.two,.grp1{background:var(--cell);border-radius:22px;overflow:hidden;box-shadow:none}
-#addr>*,#form>.two>*{margin:0!important}
-#addr .area,#form>.two .area,.grp1 .area{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:0 10px;min-height:48px;padding:0 16px;position:relative;margin:0}
-#addr .area::after,#form>.two .area::after,#addr .three::after,#addr .lock::after,#addr #mapbox::after,#addr .konum::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--sep)}
-#form>.two .area:last-child::after{display:none}
-#addr label,#form>.two label,.grp1 label{font-size:17px;color:var(--label);font-weight:400}
-#addr input,#addr select,#form>.two input,.grp1 input{background:none!important;box-shadow:none!important;border:0;border-radius:0;padding:12px 0;min-height:48px;font-size:17px;text-align:left}
+#addr,#form .sb>.two,.grp1{background:var(--cell);border-radius:22px;overflow:hidden;box-shadow:none}
+#addr>*,#form .sb>.two>*{margin:0!important}
+#addr .area,#form .sb>.two .area,.grp1 .area{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:0 10px;min-height:48px;padding:0 16px;position:relative;margin:0}
+#addr .area::after,#form .sb>.two .area::after,#addr .three::after,#addr .lock::after,#addr #mapbox::after,#addr .konum::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--sep)}
+#form .sb>.two .area:last-child::after{display:none}
+#addr label,#form .sb>.two label,.grp1 label{font-size:17px;color:var(--label);font-weight:400}
+#addr input,#addr select,#form .sb>.two input,.grp1 input{background:none!important;box-shadow:none!important;border:0;border-radius:0;padding:12px 0;min-height:48px;font-size:17px;text-align:left}
 #addr .ac ul{left:0;right:0;top:100%}
-#form>.two{display:block}
+#form .sb>.two{display:block}
 #addr .three{display:grid;grid-template-columns:repeat(3,1fr);position:relative;gap:0}
 #addr .three .area{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 16px;min-height:62px}
 #addr .three .area+.area{box-shadow:inset .5px 0 0 var(--sep)}
@@ -503,7 +503,7 @@ body.bos .mbar{display:none!important}
 #addr #adrkay{padding:4px 16px;min-height:48px;display:flex;align-items:center}
 #addr #adrkay:empty{display:none}
 #addr #kayitli{display:block;padding:12px 16px}
-#form>.pbox{margin-top:22px}
+#form .sb>.pbox{margin-top:22px}
 #form fieldset{margin:0}
 #form legend{font-size:13px;line-height:18px;text-transform:uppercase;color:var(--l2);margin:22px 16px 7px;font-weight:400;padding:0}
 #form legend small{display:none}
@@ -519,9 +519,9 @@ body.bos .mbar{display:none!important}
 #odeme .o .ik{width:32px;height:32px;border-radius:8px;background:var(--tint);color:#fff}
 #odeme .o .lg{width:84px;height:30px}
 .grp1{margin-top:0}
-#form>.area{background:var(--cell);border-radius:22px;padding:0 16px;margin-top:0!important;min-height:48px;display:grid;grid-template-columns:118px 1fr;align-items:center}
-#form>.area label{font-size:17px;color:var(--label);font-weight:400}
-#form>.area input{background:none!important;box-shadow:none!important;padding:12px 0;font-size:17px}
+#form .sb>.area{background:var(--cell);border-radius:22px;padding:0 16px;margin-top:0!important;min-height:48px;display:grid;grid-template-columns:118px 1fr;align-items:center}
+#form .sb>.area label{font-size:17px;color:var(--label);font-weight:400}
+#form .sb>.area input{background:none!important;box-shadow:none!important;padding:12px 0;font-size:17px}
 #form .soz{background:var(--cell);border-radius:22px;padding:12px 16px;margin-top:22px}
 /* iOS anahtarları */
 .chk{flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:14px;font-size:15px}
@@ -671,7 +671,7 @@ body{background:#fff}
 header{background:rgba(255,255,255,.78)}
 header::after{background:linear-gradient(rgba(255,255,255,.8),transparent)}
 .panel{background:rgba(255,255,255,.97)}
-.card,.cart,.box,.sipk,.tbant,.sdk,#addr,#form>.two,.grp1,#odeme .opts,#odeme .yk,#form>.area,#form .soz,.pbox,.lock{box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 8px rgba(0,0,0,.04)!important}
+.card,.cart,.box,.sipk,.tbant,.sdk,#addr,#form .sb>.two,.grp1,#odeme .opts,#odeme .yk,#form .sb>.area,#form .soz,.pbox,.lock{box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 8px rgba(0,0,0,.04)!important}
 .panel .o,.panel details.ek,.panel .opts{box-shadow:0 0 0 1px rgba(0,0,0,.07)!important}
 .panel .o:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--amber)!important}
 }
@@ -699,6 +699,30 @@ header::after{display:none}
 .brand span{font-family:"BurgeratorLogo","Rockwell",serif!important;font-weight:700!important;letter-spacing:-.05em!important;text-transform:lowercase!important;font-size:23px!important}
 
 /* Cerez uyarisi (KVKK): reklam etiketi yalniz onaydan sonra yuklenir */
+/* Adım adım ödeme */
+.stepbar{display:flex;gap:6px;margin:6px 0 14px;padding:0;list-style:none}
+#form .stepbar li,#form .stepbar li.on,#form .stepbar li.done{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;display:block!important;position:static!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important}#form .stepbar li::before,#form .stepbar li::after{content:none!important;display:none!important}
+.stepbar li{flex:1;min-width:0;font-size:12px;color:var(--l2,#8e8e93);text-align:center;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stepbar li i{display:block;height:4px;border-radius:2px;background:rgba(120,120,128,.2);margin-bottom:6px;transition:background .25s}
+.stepbar li.done{cursor:pointer}.stepbar li.done i,.stepbar li.on i{background:var(--tint,#ef7d00)}.stepbar li.on{color:var(--label,#000);font-weight:600}
+.stp{margin:0 0 10px;scroll-margin-top:72px}
+.stp .sh{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--cell,#fff);border-radius:18px;transition:border-radius .2s}
+.stp.on .sh{background:none!important;box-shadow:none!important;border:0!important;padding:10px 4px 8px}
+.stp.ok .sh{cursor:pointer}
+.sno{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:rgba(120,120,128,.16);color:var(--l2,#8e8e93)}
+.stp.on .sno{background:var(--tint,#ef7d00);color:#fff}.stp.ok .sno{background:#34c759;color:#fff}
+.stt{flex:1;min-width:0}.stt b{display:block;font-size:17px;font-weight:600;color:var(--label,#000)}.stp.on .stt b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.ssum{display:block;font-size:14px;color:var(--l2,#8e8e93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ssum:empty{display:none}
+.sdeg{display:none;border:0;background:none;color:var(--tint,#ef7d00);font-size:15px;font-weight:600;padding:6px 0}.stp.ok .sdeg{display:block}
+.stp .sb{display:none}.stp.on .sb{display:block;animation:sbac .22s ease-out}
+@keyframes sbac{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:999px;background:var(--tint,#ef7d00);color:#fff;font-size:17px;font-weight:600;cursor:pointer}.sbtn:disabled{opacity:.6}
+.serr{color:var(--bad,#d70015);font-size:14px;margin:10px 4px 0}.serr:empty{display:none}
+.area.hata{box-shadow:inset 0 0 0 1.5px var(--bad,#d70015)!important;border-radius:12px}
+.kbilgi{margin:0;padding:12px 16px;font-size:15px;line-height:1.35;color:var(--label,#000);background:rgba(255,159,10,.1);position:relative}
+.adet{display:flex;gap:8px;margin:12px 0 0}.adet button{flex:1;min-height:40px;border-radius:999px;border:0;background:rgba(120,120,128,.14);color:var(--label,#000);font-size:15px;font-weight:600}.adet button.on{background:var(--tint,#ef7d00);color:#fff}
+#form .stp .gh{margin-left:16px}
+@media(prefers-color-scheme:dark){.kbilgi{background:rgba(255,159,10,.16)}}
 .kbm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px}.kbm[hidden]{display:none}
 .kbc{position:relative;background:#fff;color:#000;border-radius:22px;width:min(400px,100%);padding:22px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .kbx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(120,120,128,.14);color:rgba(60,60,67,.8);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
@@ -752,9 +776,12 @@ body.masa .pk,body.masa #addr,body.masa #zaman,body.masa #davetw{display:none!im
       <form class="box" id="form" novalidate>
         <button type="button" class="back" data-go="menu">Menü</button>
         <h2 class="disp">Siparişi tamamla</h2>
-        <div class="gh pk">Teslimat adresi</div>
+        <ol class="stepbar" id="stepbar" aria-label="Sipariş adımları"></ol>
+        <section class="stp pk" data-s="adres" data-k="Adres"><header class="sh"><span class="sno">1</span><div class="stt"><b>Teslimat adresi</b><small class="ssum"></small></div><button type="button" class="sdeg">Değiştir</button></header><div class="sb">
         <div id="addr">
           <div id="kayitli" class="area" hidden></div>
+          <button type="button" class="konum" id="konum">Konumumu kullan</button>
+          <div class="kbilgi" id="kbilgi" hidden></div>
           <div class="area ac"><label for="sokak">Sokak</label><input id="sokak" autocomplete="off" placeholder="Örn. Talatpaşa Caddesi" required role="combobox" aria-autocomplete="list" aria-controls="acl" aria-expanded="false"><ul id="acl" role="listbox" hidden></ul></div>
           <div class="lock" id="lock"></div>
           <select id="mh" hidden aria-label="Mahalle" style="margin-bottom:12px"></select>
@@ -765,19 +792,24 @@ body.masa .pk,body.masa #addr,body.masa #zaman,body.masa #davetw{display:none!im
           </div>
           <div class="area"><label for="tarif">Tarif</label><input id="tarif" placeholder="Bina adı, tarif (isteğe bağlı)"></div>
           <div id="mapbox" hidden><div class="mapw"><div id="gmap"></div><div class="cap">Haritayı kaydırıp pini kapınıza getirin</div><svg class="pin" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 0C7.6 0 0 7.4 0 16.6 0 29 17 46 17 46s17-17 17-29.4C34 7.4 26.4 0 17 0z" fill="#ffa200"/><circle cx="17" cy="16.5" r="6.5" fill="#140c00"/></svg></div></div>
-          <button type="button" class="konum" id="konum">Konumumu kullan (kurye kapınızı kolay bulsun)</button>
           <div class="hint" id="khint" style="margin:-4px 0 4px"></div><div class="mhfix" id="mhfix" hidden></div>
-          <div id="adrkay"></div>
         </div>
-        <div class="gh pk">Teslimat zamanı</div>
+        <div id="adrkay"></div>
+        <div class="serr" role="alert"></div><button type="button" class="sbtn" data-ileri>Adresimi kaydet</button></div></section>
+        <section class="stp pk" data-s="zaman" data-k="Zaman"><header class="sh"><span class="sno">2</span><div class="stt"><b>Teslimat zamanı</b><small class="ssum"></small></div><button type="button" class="sdeg">Değiştir</button></header><div class="sb">
         <div id="zaman"></div>
-        <div class="gh">İletişim</div>
+        <div class="serr" role="alert"></div><button type="button" class="sbtn" data-ileri>Devam et</button></div></section>
+        <section class="stp" data-s="iletisim" data-k="İletişim"><header class="sh"><span class="sno">3</span><div class="stt"><b>İletişim bilgileri</b><small class="ssum"></small></div><button type="button" class="sdeg">Değiştir</button></header><div class="sb">
         <div class="two">
           <div class="area"><label for="ad">Ad soyad</label><input id="ad" autocomplete="name" required></div>
           <div class="area"><label for="tel">Telefon</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required></div>
         </div>
         <div class="area" id="davetw" hidden><label for="davet">Davet kodu</label><input id="davet" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="Varsa arkadaşınızın kodu"></div>
+        <div class="serr" role="alert"></div><button type="button" class="sbtn" data-ileri>Devam et</button></div></section>
+        <section class="stp" data-s="puan" data-k="Puan"><header class="sh"><span class="sno">4</span><div class="stt"><b>Puan ve ödüller</b><small class="ssum"></small></div><button type="button" class="sdeg">Değiştir</button></header><div class="sb">
         <div class="pbox" id="pbox"></div>
+        <div class="serr" role="alert"></div><button type="button" class="sbtn" data-ileri>Devam et</button></div></section>
+        <section class="stp" data-s="odeme" data-k="Ödeme"><header class="sh"><span class="sno">5</span><div class="stt"><b>Ödeme</b><small class="ssum"></small></div><button type="button" class="sdeg">Değiştir</button></header><div class="sb">
         <fieldset>
           <legend>Ödeme <small class="opt" id="odemeYer">Kapıda</small></legend>
           <div id="odeme"></div>
@@ -786,7 +818,7 @@ body.masa .pk,body.masa #addr,body.masa #zaman,body.masa #davetw{display:none!im
         <div class="area"><label for="not">Not</label><input id="not" placeholder="İsteğe bağlı, örn. zile basmayın"></div>
         <input type="text" name="website" id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
         <label class="chk soz pk"><input type="checkbox" id="sozk"><span><button type="button" class="lnk" data-yasal="obf">Ön bilgilendirme formunu</button> ve <button type="button" class="lnk" data-yasal="mss">mesafeli satış sözleşmesini</button> okudum, onaylıyorum.</span></label>
-        <div class="err" id="ferr" role="alert"></div>
+        <div class="err" id="ferr" role="alert"></div></div></section>
       </form>
       <aside class="cart" id="cart2" aria-label="Sipariş özeti"></aside>
     </div>
@@ -1063,12 +1095,13 @@ async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;if(ADRSEC){AD
       await haritaAc(p,18);if(!mah)setTimeout(pinOku,600)}
     ($("#bina").value?$("#daire"):$("#bina")).focus()}catch(e){}}
 $("#konum").onclick=()=>{
-  if(!navigator.geolocation){$("#khint").textContent="Tarayıcınız konum paylaşmayı desteklemiyor.";return}
+  const kb=$("#kbilgi");kb.hidden=true;
+  if(!navigator.geolocation){kb.hidden=false;kb.textContent="Tarayıcınız konum paylaşmayı desteklemiyor. Adresinizi aşağıya yazabilirsiniz.";return}
   $("#khint").textContent="Konum alınıyor…";
   navigator.geolocation.getCurrentPosition(async p=>{
     const c={lat:p.coords.latitude,lng:p.coords.longitude};KONUM=c;pinAktif=true;
     if(!(await haritaAc(c,18))){MHUYUM=null;mhKontrol()}else{sonPin="";setTimeout(pinOku,600)}
-  },()=>{$("#khint").textContent="Konum alınamadı. Adresiniz yeterli, devam edebilirsiniz."},{enableHighAccuracy:true,timeout:10000});
+  },er=>{$("#khint").textContent="";const kb=$("#kbilgi");kb.hidden=false;kb.textContent=er&&er.code===1?"Konum izni verilmedi. Sorun değil: adresinizi aşağıya yazın, ardından haritada pini kapınıza getirin.":"Konumunuz alınamadı. Adresinizi aşağıya yazabilirsiniz.";$("#sokak").focus()},{enableHighAccuracy:true,timeout:10000});
 };
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#mcart").onclick=()=>{$("#csheet").classList.add("open");document.body.style.overflow="hidden"};
@@ -1252,7 +1285,7 @@ function render(){
     :`<div><small>Teslimat mahallesi</small><b>${GKEY?"Adresinizi yazınca otomatik belirlenir":"Mahallenizi listeden seçin"}</b></div>${GKEY?`<button type="button" id="mhdeg">Listeden seç</button>`:""}`;
   $("#mh").hidden=!(MHSEC||(!GKEY&&!lb));$("#mh").value=st.mh;
 }
-function go(v){if(v==="co"&&window.__adsOdeme)window.__adsOdeme();$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.body.classList.toggle("co",v==="co");$(".tabs").style.display=v==="menu"?"":"none";scrollTo(0,0);render();
+function go(v){if(v==="co"&&window.__adsOdeme)window.__adsOdeme();if(v==="co")setTimeout(()=>{try{adimBasla()}catch(e){}},0);$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.body.classList.toggle("co",v==="co");$(".tabs").style.display=v==="menu"?"":"none";scrollTo(0,0);render();
   if(v==="co"&&st.mode==="paket"&&GKEY&&!MAP)haritaAc(KONUM||REST,KONUM?18:15).then(ok=>{if(ok&&!KONUM)$("#khint").textContent="Adresinizi yazın veya haritada pini kapınıza getirin."});
   if(v==="co"){varsayilanAdres();mhKontrol();zamanCiz()}}
 $("#home").onclick=e=>{e.preventDefault();go("menu")};
@@ -1482,15 +1515,14 @@ $("#uye").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName===
 let ADRSEC=null,ADRYENI=false;const ADRK={kaydet:true,etiket:"Ev",hatirla:false},YEREL="bgr-adres";
 let YEREL_ADR=null;try{YEREL_ADR=JSON.parse(localStorage.getItem(YEREL)||"null");if(YEREL_ADR)ADRK.hatirla=true}catch(e){}
 function adresMetin(a){const b=BOLGE[a.bolge];return `${a.sokak} No:${a.bina}${a.kat?" Kat:"+a.kat:""} D:${a.daire}${b?", "+b[1].replace(/ Mh\.$/,"")+" / "+b[0]:""}`}
-function kayitliCiz(){const el=$("#kayitli");if(!el)return;const L=(UYE&&UYE.adresler)||[];
+function kayitliCiz(){const el=$("#kayitli");if(!el)return;try{adrKayCiz();if(ADIM.on)adimCiz()}catch(e){}const L=(UYE&&UYE.adresler)||[];
   if(!L.length){el.hidden=true;el.innerHTML="";return}
   el.hidden=false;el.innerHTML=`<label>Kayıtlı adresleriniz</label><div class="adl">${L.map(a=>{const b=BOLGE[a.bolge];
     return `<button type="button" class="adr${ADRSEC===a.id?" on":""}" data-adr="${a.id}"><b>${esc(a.etiket||"Adres")}</b><span>${esc(adresMetin(a))}</span>${b?`<small>Min. sipariş ${b[2]} ₺</small>`:""}</button>`}).join("")}
     <button type="button" class="adr yeni" data-adr="yeni">+ Yeni adres gir</button></div>`}
 function adrKayCiz(){const el=$("#adrkay");if(!el)return;
-  el.innerHTML=UYE?`<label class="chk" style="margin:0"><input type="checkbox" id="adrkayit" ${ADRK.kaydet?"checked":""}><span>Bu adresi hesabıma kaydet</span></label>
-    <select id="adret" aria-label="Adres adı" ${ADRK.kaydet?"":"hidden"}>${["Ev","İş","Diğer"].map(x=>`<option ${ADRK.etiket===x?"selected":""}>${x}</option>`).join("")}</select>`
-    :`<label class="chk" style="margin:0"><input type="checkbox" id="adrhat" ${ADRK.hatirla?"checked":""}><span>Adresimi bu cihazda hatırla</span></label>`}
+  el.innerHTML=UYE&&!ADRSEC?`<div class="adet" role="radiogroup" aria-label="Adres adı">${["Ev","İş","Diğer"].map(x=>`<button type="button" role="radio" aria-checked="${ADRK.etiket===x}" class="${ADRK.etiket===x?"on":""}" data-et="${x}">${x}</button>`).join("")}</div>`:""}
+$("#adrkay").addEventListener("click",e=>{const b=e.target.closest("[data-et]");if(b){ADRK.etiket=b.dataset.et;adrKayCiz()}});
 function adresUygula(a){
   $("#sokak").value=a.sokak||"";$("#bina").value=a.bina||"";$("#kat").value=a.kat||"";$("#daire").value=a.daire||"";$("#tarif").value=a.tarif||"";
   ADRSEC=a.id||null;if(a.etiket){ADRK.etiket=a.etiket;adrKayCiz()}
@@ -1508,9 +1540,65 @@ $("#kayitli").addEventListener("click",e=>{const b=e.target.closest("[data-adr]"
 $("#adrkay").addEventListener("change",e=>{if(e.target.id==="adrkayit"){ADRK.kaydet=e.target.checked;adrKayCiz()}
   if(e.target.id==="adret")ADRK.etiket=e.target.value;if(e.target.id==="adrhat")ADRK.hatirla=e.target.checked});
 ["#bina","#daire"].forEach(x=>$(x).addEventListener("input",()=>{if(ADRSEC){ADRSEC=null;kayitliCiz()}}));
+// --- Adım adım ödeme (Can, 2026-12-12): adres → zaman → iletişim → puan → ödeme ---
+const ADIM={on:null,ok:new Set()};
+const adimlar=()=>[...document.querySelectorAll("#form .stp")].filter(x=>getComputedStyle(x).display!=="none");
+function telNo(){return $("#tel").value.replace(/\D/g,"").replace(/^90/,"").replace(/^0/,"")}
+function adimHata(k){const masa=st.mode==="masa",pk=st.mode==="paket";
+  if(k==="adres"&&pk){
+    if(bKapali(st.mh))return [bKapaliMsj(st.mh),"#sokak"];
+    if($("#sokak").value.trim().length<3)return ["Cadde / sokak adını yazın.","#sokak"];
+    if(st.mh==="")return [GKEY?"Adresinizi önerilerden seçin; mahalle otomatik belirlenir (ya da listeden seçin).":"Mahallenizi seçin.","#sokak"];
+    if(!$("#bina").value.trim())return ["Bina numarasını yazın.","#bina"];
+    if(!$("#daire").value.trim())return ["Daire numarasını yazın.","#daire"];
+    if(GKEY&&!KONUM)return ["Adresinizi önerilerden seçin veya haritada pini kapınıza getirin.","#sokak"];
+    const pe=pinEngel();if(pe)return [pe,null]}
+  if(k==="zaman"&&!masa){if(st.zaman==="ileri"&&!ileriGecerli())return ["Teslim gününü ve saatini seçin.",null];
+    if(SAAT&&!SAAT.acik&&st.zaman!=="ileri")return [SAAT.mesaj,null]}
+  if(k==="iletisim"){const ad=$("#ad").value.trim(),tel=telNo();
+    if(masa){if(tel&&!/^[2-5]\d{9}$/.test(tel))return ["Telefonu 05xx xxx xx xx şeklinde yazın ya da boş bırakın.","#tel"]}
+    else{if(!ad)return ["Adınızı yazın.","#ad"];if(!/^[2-5]\d{9}$/.test(tel))return ["Telefonu 05xx xxx xx xx şeklinde yazın.","#tel"];
+      if(!UYE&&!/^5\d{9}$/.test(tel))return ["Cep telefonu numaranızı yazın.","#tel"]}}
+  return null}
+function adimOzet(k){
+  if(k==="adres"){const b=BOLGE[+st.mh];return `${$("#sokak").value.trim()} No:${$("#bina").value.trim()} D:${$("#daire").value.trim()}${b?" · "+b[1].replace(/ Mh\.$/,""):""}`}
+  if(k==="zaman")return st.zaman==="ileri"&&st.ileri?ileriYaz(st.ileri):"En kısa sürede";
+  if(k==="iletisim")return `${$("#ad").value.trim()} · ${$("#tel").value.trim()}`;
+  if(k==="puan")return UYE?(st.puan?"Puan kullanılıyor":st.odul?"Ödül kullanılıyor":"Puan kazanılacak"):"Üye girişi yapılmadı";
+  return ""}
+function adimCiz(){const A=adimlar();
+  A.forEach((x,i)=>{const k=x.dataset.s,on=ADIM.on===k,ok=ADIM.ok.has(k);x.classList.toggle("on",on);x.classList.toggle("ok",ok&&!on);
+    x.querySelector(".sno").textContent=ok&&!on?"✓":String(i+1);x.querySelector(".ssum").textContent=ok&&!on?adimOzet(k):"";
+    const b=x.querySelector(".sbtn");if(b&&k==="adres")b.textContent=ADRSEC&&UYE?"Bu adrese gönder":"Adresimi kaydet";
+    if(b&&i===A.length-2)b.textContent=b.textContent;});
+  $("#stepbar").innerHTML=A.map(x=>{const k=x.dataset.s;return `<li class="${ADIM.on===k?"on":ADIM.ok.has(k)?"done":""}"><i></i>${esc(x.dataset.k)}</li>`}).join("")}
+function adimAc(k,kaydir){ADIM.on=k;adimCiz();const x=document.querySelector(`#form .stp[data-s="${k}"]`);
+  if(x){const e=x.querySelector(".serr");if(e)e.textContent="";if(kaydir)setTimeout(()=>x.scrollIntoView({behavior:"smooth",block:"start"}),30)}}
+function adimBasla(){const A=adimlar();ADIM.ok=new Set([...ADIM.ok].filter(k=>A.some(x=>x.dataset.s===k)));
+  // Tekrar gelen müşteri: adres ve iletişim zaten doluysa adımları atla, özet + ödeme açık gelsin
+  if(!ADIM.ok.size&&!ADIM.ilk){ADIM.ilk=true;const D=A.filter(x=>x.dataset.s!=="odeme");if(D.length&&D.every(x=>!adimHata(x.dataset.s)))D.forEach(x=>ADIM.ok.add(x.dataset.s))}
+  const ilk=A.find(x=>!ADIM.ok.has(x.dataset.s)||adimHata(x.dataset.s));if(ilk)ADIM.ok.delete(ilk.dataset.s);adimAc((ilk||A[A.length-1]).dataset.s,false)}
+function alanHata(x,h){x.querySelectorAll(".hata").forEach(a=>a.classList.remove("hata"));const e=x.querySelector(".serr");e.textContent=h?h[0]:"";
+  if(h&&h[1]){const f=$(h[1]);if(f){const a=f.closest(".area");if(a)a.classList.add("hata");f.focus({preventScroll:true})}}}
+async function adimIleri(x){const k=x.dataset.s,h=adimHata(k);alanHata(x,h);if(h)return;
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  if(k==="adres"&&st.mode==="paket"){const btn=x.querySelector(".sbtn");
+    const a={bolge:+st.mh,sokak:$("#sokak").value.trim(),bina:$("#bina").value.trim(),kat:$("#kat").value.trim(),daire:$("#daire").value.trim(),tarif:$("#tarif").value.trim(),lat:KONUM&&KONUM.lat,lng:KONUM&&KONUM.lng};
+    if(UYE){if(!ADRSEC){btn.disabled=true;btn.textContent="Kaydediliyor…";
+        try{const d=await api("/adres",{ekle:{...a,konum:KONUM,etiket:ADRK.etiket}});if(d&&d.ok){UYE.adresler=d.adresler;if(d.id)ADRSEC=d.id;kayitliCiz()}}catch(e){}
+        btn.disabled=false;ADRK.kaydet=true}}
+    else{ADRK.hatirla=true;try{YEREL_ADR={...a,ad:$("#ad").value.trim(),tel:telNo()};localStorage.setItem(YEREL,JSON.stringify(YEREL_ADR))}catch(e){}}}
+  ADIM.ok.add(k);const A=adimlar(),i=A.indexOf(x),n=A.slice(i+1).find(y=>!ADIM.ok.has(y.dataset.s))||A[i+1];
+  if(n)adimAc(n.dataset.s,true);else{ADIM.on=null;adimCiz();const c=$("#cart2");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})}}
+$("#form").addEventListener("click",e=>{const b=e.target.closest(".sbtn[data-ileri]");if(b){e.preventDefault();adimIleri(b.closest(".stp"));return}
+  const d=e.target.closest(".stp .sh");if(d){const x=d.closest(".stp");if(ADIM.ok.has(x.dataset.s)&&ADIM.on!==x.dataset.s)adimAc(x.dataset.s,true)}});
+$("#stepbar").addEventListener("click",e=>{const li=e.target.closest("li");if(!li)return;const A=adimlar(),x=A[[...li.parentNode.children].indexOf(li)];if(x&&(ADIM.ok.has(x.dataset.s)))adimAc(x.dataset.s,true)});
+$("#form").addEventListener("input",e=>{const x=e.target.closest(".stp");if(x){const a=e.target.closest(".area");if(a)a.classList.remove("hata")}});
+function adimKontrol(){for(const x of adimlar()){const k=x.dataset.s;if(k==="odeme")continue;const h=adimHata(k);if(h||!ADIM.ok.has(k)){ADIM.ok.delete(k);adimAc(k,true);alanHata(x,h||["Bu adımı tamamlayıp devam edin.",null]);return false}}
+  if(ADIM.on!=="odeme")adimAc("odeme",true);return true}
 let gonderiliyor=false;
 async function send(){
-  if(gonderiliyor)return;
+  if(gonderiliyor)return;if(!adimKontrol())return;
   const [ad,...soy]=$("#ad").value.trim().split(/\s+/),tel=$("#tel").value.replace(/\D/g,"").replace(/^90/,"").replace(/^0/,"");
   let err="";
   const masa=st.mode==="masa";
