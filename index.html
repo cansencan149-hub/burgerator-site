@@ -177,7 +177,7 @@ footer.alt h4{color:var(--cream);font-size:14px;margin:0 0 6px}footer.alt button
 .eksik .hzb{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .eksik .lnk{background:none;border:0;color:var(--amber2,#ffbf47);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px}
 .view{display:none}.view.on{display:block}
-.co{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;padding:32px 0 80px;align-items:start}
+.wrap.co{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;padding:32px 0 80px;align-items:start}
 .box{background:var(--coal);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
 .box h2{font-size:40px;margin-bottom:18px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -201,7 +201,7 @@ footer.alt h4{color:var(--cream);font-size:14px;margin:0 0 6px}footer.alt button
 .no{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:40px;color:var(--amber2);letter-spacing:1px}
 .mbar{display:none}
 @media(max-width:980px){
-  .layout,.co{grid-template-columns:1fr}
+  .layout,.wrap.co{grid-template-columns:1fr}
   .layout>.cart{display:none}
   .mbar{display:flex;position:fixed;inset:auto 0 0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(14,13,12,.96);border-top:1px solid var(--line)}
   .mbar .btn{justify-content:space-between}
