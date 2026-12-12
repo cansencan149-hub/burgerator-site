@@ -699,6 +699,12 @@ header::after{display:none}
 .brand span{font-family:"BurgeratorLogo","Rockwell",serif!important;font-weight:700!important;letter-spacing:-.05em!important;text-transform:lowercase!important;font-size:23px!important}
 
 /* Cerez uyarisi (KVKK): reklam etiketi yalniz onaydan sonra yuklenir */
+.kbm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px}.kbm[hidden]{display:none}
+.kbc{position:relative;background:#fff;color:#000;border-radius:22px;width:min(400px,100%);padding:22px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.kbx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(120,120,128,.14);color:rgba(60,60,67,.8);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.kbc h2{padding-right:34px;font-size:20px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em}.kbc>p{font-size:15px;line-height:1.4;color:rgba(60,60,67,.85);margin:0 0 16px}
+.kbd{display:flex;flex-direction:column;gap:10px}.kbd a,.kbd button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;border:0;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}.kbd .b1{background:var(--tint,#ef7d00);color:#fff}.kbd .b2{background:rgba(120,120,128,.14);color:#000}
+@media(prefers-color-scheme:dark){.kbc{background:#1c1c1e;color:#fff}.kbc>p{color:rgba(235,235,245,.7)}.kbd .b2{background:rgba(120,120,128,.3);color:#fff}}
 .cerez{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),520px);padding:14px 16px;border-radius:20px;background:var(--cell);color:var(--label);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.18)}
 .cerez[hidden]{display:none}
 .cerez p{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--l2)}.cerez p b{color:var(--label)}
@@ -811,6 +817,7 @@ body.masa .pk,body.masa #addr,body.masa #zaman,body.masa #davetw{display:none!im
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="panel" id="panel"></div></div>
 <div class="sheet cartsheet" id="csheet" role="dialog" aria-modal="true" aria-label="Sepet"><div class="panel"><div class="scroll"><button class="x" style="position:static;margin:12px 12px 0 auto;display:block" data-close type="button" aria-label="Kapat">×</button><div class="cart" id="cart3"></div></div></div></div>
 
+<div class="kbm" id="kbm" role="dialog" aria-modal="true" aria-labelledby="kbb" hidden><div class="kbc"><button type="button" class="kbx" data-kb="x" aria-label="Kapat">×</button><h2 id="kbb">Bu adrese şu an paket servisimiz yok</h2><p id="kbt"></p><div class="kbd"><a class="b1" data-kb="yol" href="https://www.google.com/maps/dir/?api=1&amp;destination=Burgerator%2C%20Talatpa%C5%9Fa%20Cd.%20No%3A62%2FA%2C%2034100%20Bah%C3%A7elievler%2F%C4%B0stanbul" target="_blank" rel="noopener">Yol tarifi al</a></div></div></div>
 <div class="cerez" id="cerez" role="dialog" aria-live="polite" aria-label="Çerez tercihi" hidden><p><b>Çerezler.</b> Site için gerekli kayıtların yanında, izin verirseniz reklamlarımızın işe yarayıp yaramadığını ölçmek için Google Ads çerezi kullanırız. <button type="button" class="lnk" data-yasal="cerez">Ayrıntılar</button></p><div class="cb"><button type="button" class="r" data-cerez="0">Reddet</button><button type="button" class="k" data-cerez="1">Kabul et</button></div></div>
 <script>
 {
@@ -998,7 +1005,13 @@ async function pinOku(){if(!MAP||!GEO||!pinAktif)return;const c=MAP.getCenter(),
     mhAyarla(mah,ilce,p);
   }catch(e){MHUYUM=null}
   mhKontrol()}
-function bKapali(i){return i!==""&&i!=null&&!!BOLGE[+i]&&!!BOLGE[+i][4]}function bKapaliMsj(i){return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi'ne şu an paket servis veremiyoruz. Sipariş için 0212 555 05 15'i arayabilirsiniz.`}
+let kbSon=null;
+function kbAc(i){if(String(kbSon)===String(i))return;kbSon=i;const d=$("#kbm");if(!d)return;
+  $("#kbt").textContent=`${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi şu an teslimat bölgemizin dışında. Restoranımıza gelmek isterseniz yol tarifi alabilirsiniz.`;
+  d.hidden=false;document.body.style.overflow="hidden"}
+function kbKapat(){$("#kbm").hidden=true;if(!document.querySelector(".sheet.open"))document.body.style.overflow=""}
+document.addEventListener("click",e=>{if(e.target.closest("#kbm [data-kb]")||e.target.id==="kbm")kbKapat()});
+function bKapali(i){return i!==""&&i!=null&&!!BOLGE[+i]&&!!BOLGE[+i][4]}function bKapaliMsj(i){return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi şu an teslimat bölgemizin dışında. Lütfen başka bir adres seçin.`}
 function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML="";
   if(!KONUM){h.textContent="";return}
   const m=MHUYUM,km=uzak(KONUM);
@@ -1008,7 +1021,7 @@ function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML
   h.style.color="";
   if(m.idx<0){h.className="hint";h.style.color="var(--bad)";h.textContent=`Bu adres (${ad}${m.ilce?", "+m.ilce:""}) paket servis bölgemizde değil. Sipariş için 0212 555 05 15'i arayabilirsiniz.`;
     if(st.mh!==""||MHSEC){st.mh="";MHMAN=null;MHOTO=false;MHSEC=false;save();render()}return}
-  if(bKapali(m.idx)){h.className="hint";h.style.color="var(--bad)";h.textContent=bKapaliMsj(m.idx);
+  if(bKapali(m.idx)){h.className="hint";h.style.color="var(--bad)";h.textContent=bKapaliMsj(m.idx);kbAc(m.idx);
     if(st.mh!==""){st.mh="";MHMAN=null;MHOTO=false;save();render()}return}
   if(String(m.idx)!==String(st.mh)){
     if(MHMAN&&String(MHMAN)===String(st.mh)){h.className="hint";h.textContent=`Pin ${ad} Mahallesi'nde, siz ${BOLGE[+st.mh][1].replace(/ Mh\.$/,"")} seçtiniz.`;
