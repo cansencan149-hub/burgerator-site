@@ -703,12 +703,21 @@ header::after{display:none}
 .brand span{font-family:"BurgeratorLogo","Rockwell",serif!important;font-weight:700!important;letter-spacing:-.05em!important;text-transform:lowercase!important;font-size:23px!important}
 
 /* Cerez uyarisi (KVKK): reklam etiketi yalniz onaydan sonra yuklenir */
+/* Yemek kartı açılır liste */
+#odeme .ykh{display:none!important}
+#odeme .ykb{display:flex;align-items:center;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+#odeme .ykb>span:nth-child(2){flex:1;min-width:0}#odeme .ykb small{display:block;font-size:13px;color:var(--l2,#8e8e93)}
+#odeme .ykb .ykok{flex:none;width:9px;height:9px;border-right:2px solid var(--l3,#c7c7cc);border-bottom:2px solid var(--l3,#c7c7cc);transform:rotate(45deg);margin:-4px 4px 0 auto;transition:transform .2s}
+#odeme .ykb.acik .ykok{transform:rotate(-135deg);margin-top:4px;border-color:var(--tint,#ef7d00)}
+#odeme .yk{margin-top:8px}#odeme .yk[hidden]{display:none!important}#odeme .yk:not([hidden]){animation:sbac .22s ease-out}
 /* Ana ekrana kurulum (PWA) */
 .kur{margin:0 22px 22px;border-top:.5px solid var(--sep,rgba(60,60,67,.29));padding-top:14px}.kur[hidden]{display:none}
 #kurb{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:6px 0;text-align:left;color:inherit;cursor:pointer}
 #kurb img{width:40px;height:40px;border-radius:10px;box-shadow:0 0 0 .5px rgba(0,0,0,.15);flex:none}
 #kurb span{flex:1;min-width:0}#kurb b{display:block;font-size:16px;font-weight:600;color:var(--tint,#ef7d00)}#kurb small{display:block;font-size:13px;color:var(--l2,#8e8e93)}
-#kurios{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--label,#000)}#kurios svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:var(--tint,#ef7d00);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#kurios{margin:10px 0 0;font-size:15px;line-height:1.4;color:var(--label,#000)}#kurios[hidden]{display:none}#kurios ol{margin:0;padding:0 0 0 22px}#kurios li{margin:0 0 8px;padding-left:2px}#kurios li::marker{color:var(--tint,#ef7d00);font-weight:700}
+#kurios svg{width:18px;height:18px;vertical-align:-4px;fill:none;stroke:var(--tint,#ef7d00);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#kurios circle{fill:var(--tint,#ef7d00);stroke:none}
+#kurkop{margin:4px 0 0;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(120,120,128,.14);color:var(--tint,#ef7d00);font-size:15px;font-weight:600}
 /* Adım adım ödeme */
 .stepbar{display:flex;gap:6px;margin:6px 0 14px;padding:0;list-style:none}
 #form .stepbar li,#form .stepbar li.on,#form .stepbar li.done{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;display:block!important;position:static!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important}#form .stepbar li::before,#form .stepbar li::after{content:none!important;display:none!important}
@@ -854,7 +863,7 @@ body.masa .pk,body.masa #addr,body.masa #zaman,body.masa #davetw{display:none!im
 
 <div class="sheet" id="lsheet" role="dialog" aria-modal="true" aria-label="Yasal metin"><div class="panel"><div class="scroll"><button class="x" style="position:static;margin:12px 12px 0 auto;display:block" data-close type="button" aria-label="Kapat">×</button><div class="uye yasal" id="yasal"></div></div></div></div>
 <div class="sheet" id="tsheet" role="dialog" aria-modal="true" aria-label="Telefon doğrulama"><div class="panel"><div class="scroll"><button class="x" style="position:static;margin:12px 12px 0 auto;display:block" data-close type="button" aria-label="Kapat">×</button><div class="uye" id="tdog"></div></div></div></div>
-<div class="sheet" id="usheet" role="dialog" aria-modal="true" aria-label="Üyelik ve puan"><div class="panel"><div class="scroll"><button class="x" style="position:static;margin:12px 12px 0 auto;display:block" data-close type="button" aria-label="Kapat">×</button><div class="uye" id="uye"></div><div class="kur" id="kur" hidden><button type="button" id="kurb"><img src="/apple-touch-icon.png" alt="" width="40" height="40"><span><b>Ana ekrana ekle</b><small>Burgerator'u telefonunuza uygulama gibi ekleyin.</small></span></button><p id="kurios" hidden>Safari'de alttaki <b>Paylaş</b> simgesine <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> dokunun, ardından <b>Ana Ekrana Ekle</b>'yi seçin.</p></div></div></div></div>
+<div class="sheet" id="usheet" role="dialog" aria-modal="true" aria-label="Üyelik ve puan"><div class="panel"><div class="scroll"><button class="x" style="position:static;margin:12px 12px 0 auto;display:block" data-close type="button" aria-label="Kapat">×</button><div class="uye" id="uye"></div><div class="kur" id="kur" hidden><button type="button" id="kurb"><img src="/apple-touch-icon.png" alt="" width="40" height="40"><span><b>Ana ekrana ekle</b><small>Burgerator'u telefonunuza uygulama gibi ekleyin.</small></span></button><div id="kurios" hidden></div></div></div></div></div>
 <div class="sheet" id="ssheet" role="dialog" aria-modal="true" aria-label="Siparişlerim"><div class="panel"><div class="scroll"><button class="x" style="position:static;margin:12px 12px 0 auto;display:block" data-close type="button" aria-label="Kapat">×</button><div class="uye" id="siplist"></div></div></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="panel" id="panel"></div></div>
 <div class="sheet cartsheet" id="csheet" role="dialog" aria-modal="true" aria-label="Sepet"><div class="panel"><div class="scroll"><button class="x" style="position:static;margin:12px 12px 0 auto;display:block" data-close type="button" aria-label="Kapat">×</button><div class="cart" id="cart3"></div></div></div></div>
@@ -1223,10 +1232,21 @@ const ODEMELER=[{kod:"nakit",ad:"Nakit",ik:IK_NAKIT},{kod:"kart",ad:"Kredi / ban
   {kod:"metropol",ad:"Metropol",yk:1},{kod:"setcard",ad:"Setcard",yk:1,sc:1}];
 let ODEME_VAR=null;
 const odemeAd=k=>(ODEMELER.find(o=>o.kod===k)||ODEMELER[0]).ad;
-function odemeCiz(){const el=$("#odeme");if(!el)return;const sec=($("input[name=pay]:checked")||{}).value||"nakit";
+// Yemek kartı (Can, 2026-12-12): "Yemek kartı" satırı seçilince markalar altında açılır
+let YKACIK=false;
+const IK_YK='<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M7 9v3.5a1.5 1.5 0 0 0 3 0V9M8.5 13.5V16M15 9c1.6 0 2 1.4 2 3s-.6 2-1.5 2H15v2"/></svg>';
+function odemeCiz(){const el=$("#odeme");if(!el)return;const sec=($("input[name=pay]:checked")||{}).value||(YKACIK?"":"nakit");
+  if(ODEMELER.some(o=>o.yk&&o.kod===sec))YKACIK=true;
   const lbl=o=>{const yok=ODEME_VAR&&ODEME_VAR[o.kod]===false;return `<label class="o${yok?" kapali":""}"><input type="radio" name="pay" value="${o.kod}" ${sec===o.kod&&!yok?"checked":""} ${yok?"disabled":""}>${o.ik?`<span class="ik" aria-hidden="true">${o.ik}</span>`:`<span class="lg" aria-hidden="true"><img src="${API}/logo/${o.kod}" alt=""${o.sc?' class="sc"':""} loading="lazy"></span>`}<span>${o.ad}</span></label>`};
-  el.innerHTML=`<div class="opts">${ODEMELER.filter(o=>!o.yk).map(lbl).join("")}</div><div class="ykh">Yemek kartı (${st.mode==="masa"?"masada":"kapıda"} POS ile)</div><div class="opts yk">${ODEMELER.filter(o=>o.yk).map(lbl).join("")}</div>`;
-  if(!$("input[name=pay]:checked")){const i=$("input[name=pay]:not(:disabled)");if(i)i.checked=true}}
+  const ykVar=ODEMELER.some(o=>o.yk&&!(ODEME_VAR&&ODEME_VAR[o.kod]===false));
+  el.innerHTML=`<div class="opts">${ODEMELER.filter(o=>!o.yk).map(lbl).join("")}${ykVar?`<button type="button" class="o ykb${YKACIK?" acik":""}" id="ykb" aria-expanded="${YKACIK}" aria-controls="yklist"><span class="ik" aria-hidden="true">${IK_YK}</span><span>Yemek kartı<small>${st.mode==="masa"?"Masada":"Kapıda"} POS ile</small></span><i class="ykok" aria-hidden="true"></i></button>`:""}</div><div class="opts yk" id="yklist"${YKACIK?"":" hidden"}>${ODEMELER.filter(o=>o.yk).map(lbl).join("")}</div>`;
+  if(!$("input[name=pay]:checked")&&!YKACIK){const i=$("input[name=pay]:not(:disabled)");if(i)i.checked=true}}
+$("#odeme").addEventListener("click",e=>{if(!e.target.closest("#ykb"))return;e.preventDefault();
+  if(YKACIK&&!ODEMELER.some(o=>o.yk&&o.kod===($("input[name=pay]:checked")||{}).value)){YKACIK=false;odemeCiz();return}
+  YKACIK=true;const c=$("input[name=pay]:checked");if(c&&!ODEMELER.some(o=>o.yk&&o.kod===c.value))c.checked=false;odemeCiz();
+  const l=$("#yklist");if(l)setTimeout(()=>l.scrollIntoView({behavior:"smooth",block:"nearest"}),30)});
+$("#odeme").addEventListener("change",e=>{if(e.target.name!=="pay")return;const yk=ODEMELER.some(o=>o.yk&&o.kod===e.target.value);
+  const fe=$("#ferr");if(fe&&fe.textContent==="Yemek kartınızı seçin.")fe.textContent="";if(!yk&&YKACIK){YKACIK=false;odemeCiz()}});
 async function odemeYukle(){try{const d=await fetch(API+"/odeme-tipleri").then(r=>r.json());if(d.secenekler){ODEME_VAR={};d.secenekler.forEach(x=>ODEME_VAR[x.kod]=x.var)}}catch(e){}odemeCiz()}
 const HIZLI_KAT=["içecekler","extralar","soslar"];
 function hizliUrunler(){const out=[];for(const c of MENU){if(!HIZLI_KAT.includes(nrm(c.ad)))continue;
@@ -1551,15 +1571,42 @@ $("#adrkay").addEventListener("change",e=>{if(e.target.id==="adrkayit"){ADRK.kay
   if(e.target.id==="adret")ADRK.etiket=e.target.value;if(e.target.id==="adrhat")ADRK.hatirla=e.target.checked});
 ["#bina","#daire"].forEach(x=>$(x).addEventListener("input",()=>{if(ADRSEC){ADRSEC=null;kayitliCiz()}}));
 // --- Ana ekrana kurulum (PWA, Can 2026-12-12): yalnız Hesap penceresinde küçük satır ---
-(()=>{const kur=$("#kur");if(!kur)return;let ip=null;
+// Tarayıcıya göre doğru adımlar: iPhone Safari/Chrome/Firefox/Edge, uygulama içi tarayıcılar (Instagram, Facebook...), Android Chrome/Samsung/Firefox
+(()=>{const kur=$("#kur");if(!kur)return;let ip=null;const ua=navigator.userAgent;
   const ayri=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+  const ic=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|BytedanceWebview|Twitter|LinkedInApp|Pinterest|GSA\/|\bwv\)/.test(ua);
+  const icAd=/Instagram/.test(ua)?"Instagram":/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/.test(ua)?"TikTok":/GSA\//.test(ua)?"Google":/Twitter/.test(ua)?"X":/LinkedInApp/.test(ua)?"LinkedIn":"";
+  const tr=ic?"ic":ios?(/CriOS/.test(ua)?"chrome":/FxiOS/.test(ua)?"firefox":/EdgiOS/.test(ua)?"edge":/OPiOS|OPT\/|YaBrowser|DuckDuckGo|Brave/.test(ua)?"diger":"safari")
+    :and?(/SamsungBrowser/.test(ua)?"samsung":/Firefox/.test(ua)?"firefox":/EdgA/.test(ua)?"edge":/OPR|Opera/.test(ua)?"opera":"chrome"):"masa";
+  const v=+((ua.match(/Version\/(\d+)/)||[])[1]||0);
+  const I={pay:'<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>',nok:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+    dik:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',men:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',ekl:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>'};
+  const ADIMLAR={
+    safari:v>=26?[`Alt köşedeki ${I.nok} düğmesine dokunun.`,`<b>Paylaş</b> ${I.pay} seçeneğine dokunun.`,`Listeyi aşağı kaydırıp <b>Ana Ekrana Ekle</b> ${I.ekl} seçin, sonra <b>Ekle</b>'ye dokunun.`]
+      :[`Alttaki <b>Paylaş</b> ${I.pay} simgesine dokunun.`,`Listeyi aşağı kaydırıp <b>Ana Ekrana Ekle</b> ${I.ekl} seçin.`,`Sağ üstteki <b>Ekle</b>'ye dokunun.`],
+    chrome:ios?[`Adres çubuğunun sağındaki <b>Paylaş</b> ${I.pay} simgesine dokunun.`,`Listede <b>Ana Ekrana Ekle</b> ${I.ekl} seçin (görmüyorsanız <b>Daha Fazla</b>'ya dokunun).`,`<b>Ekle</b>'ye dokunun.`]
+      :[`Sağ üstteki ${I.dik} menüye dokunun.`,`<b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b> seçin.`,`<b>Yükle</b> / <b>Ekle</b>'ye dokunun.`],
+    firefox:ios?[`Sağ alttaki ${I.men} menüye dokunun.`,`<b>Paylaş</b> ${I.pay} seçin.`,`<b>Ana Ekrana Ekle</b> ${I.ekl} seçip <b>Ekle</b>'ye dokunun.`]
+      :[`Sağ üstteki ${I.dik} menüye dokunun.`,`<b>Yükle</b> ya da <b>Ana ekrana ekle</b> seçin.`,`<b>Ekle</b>'ye dokunun.`],
+    edge:ios?[`Alttaki ${I.nok} menüye dokunun.`,`<b>Paylaş</b> ${I.pay} seçin.`,`<b>Ana Ekrana Ekle</b> ${I.ekl} seçip <b>Ekle</b>'ye dokunun.`]
+      :[`Alttaki ${I.nok} menüye dokunun.`,`<b>Telefona ekle</b> ya da <b>Uygulamayı yükle</b> seçin.`,`<b>Yükle</b>'ye dokunun.`],
+    samsung:[`Alttaki ${I.men} menüye dokunun.`,`<b>Sayfayı ekle</b> seçin.`,`<b>Ana ekran</b>'ı seçin.`],
+    opera:[`Sağ üstteki ${I.dik} menüye dokunun.`,`<b>Ana ekrana ekle</b> seçin.`,`<b>Ekle</b>'ye dokunun.`],
+    diger:[`Bu tarayıcıda ana ekrana ekleme yok ya da gizli.`,`Bu sayfayı <b>Safari</b>'de açın (bağlantıyı aşağıdan kopyalayın).`,`Safari'de <b>Paylaş</b> ${I.pay} › <b>Ana Ekrana Ekle</b>.`],
+    ic:[`${icAd?icAd+" içindeki":"Bu uygulamanın içindeki"} tarayıcıdan ana ekrana eklenemez.`,ios?`Sağ üst ya da alt köşedeki ${I.nok} menüden <b>Safari'de aç</b> / <b>Tarayıcıda aç</b> seçin.`:`Sağ üstteki ${I.dik} menüden <b>Chrome'da aç</b> / <b>Tarayıcıda aç</b> seçin.`,`Açılan sayfada Hesap › <b>Ana ekrana ekle</b>'ye tekrar dokunun.`]};
+  const kopyala=tr==="ic"||tr==="diger";
+  const ciz=()=>{const A=ADIMLAR[tr]||[];$("#kurios").innerHTML=`<ol>${A.map(x=>`<li>${x}</li>`).join("")}</ol>${kopyala?`<button type="button" id="kurkop">Bağlantıyı kopyala</button>`:""}`};
   if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
   if(ayri())return;
-  if(ios)kur.hidden=false;
+  if(ios||and)kur.hidden=false;
+  if(tr==="ic"){const k=kur.querySelector("small");if(k)k.textContent="Önce sayfayı Safari'de ya da Chrome'da açmanız gerekir.";}
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;kur.hidden=false});
   addEventListener("appinstalled",()=>{kur.hidden=true;ip=null});
-  $("#kurb").addEventListener("click",async()=>{if(ip){ip.prompt();try{const r=await ip.userChoice;if(r&&r.outcome==="accepted")kur.hidden=true}catch(e){}ip=null}else if(ios){$("#kurios").hidden=!$("#kurios").hidden}});
+  $("#kurb").addEventListener("click",async()=>{if(ip){ip.prompt();try{const r=await ip.userChoice;if(r&&r.outcome==="accepted")kur.hidden=true}catch(e){}ip=null;return}
+    const o=$("#kurios");if(o.hidden)ciz();o.hidden=!o.hidden;$("#kurb").setAttribute("aria-expanded",String(!o.hidden))});
+  kur.addEventListener("click",async e=>{if(e.target.id!=="kurkop")return;const u="https://www.burgerator.com.tr/";
+    try{await navigator.clipboard.writeText(u);e.target.textContent="Kopyalandı ✓"}catch(x){e.target.textContent=u}});
 })();
 // --- Adım adım ödeme (Can, 2026-12-12): adres → zaman → iletişim → puan → ödeme ---
 const ADIM={on:null,ok:new Set()};
@@ -1597,7 +1644,7 @@ function adimAc(k,kaydir){ADIM.on=k;adimCiz();const x=document.querySelector(`#f
   if(x){const e=x.querySelector(".serr");if(e)e.textContent="";if(kaydir)setTimeout(()=>x.scrollIntoView({behavior:"smooth",block:"start"}),30)}}
 function adimBasla(){const A=adimlar();ADIM.ok=new Set([...ADIM.ok].filter(k=>A.some(x=>x.dataset.s===k)));
   // Tekrar gelen müşteri: adres ve iletişim zaten doluysa adımları atla, özet + ödeme açık gelsin
-  if(!ADIM.ok.size&&!ADIM.ilk){ADIM.ilk=true;const D=A.filter(x=>x.dataset.s!=="odeme");if(D.length&&D.every(x=>!adimHata(x.dataset.s)))D.forEach(x=>ADIM.ok.add(x.dataset.s))}
+  if(!ADIM.ok.size&&!ADIM.ilk){ADIM.ilk=true;const D=A.filter(x=>x.dataset.s!=="odeme");if(D.length&&!adimHata(D[0].dataset.s))D.forEach(x=>{if(!adimHata(x.dataset.s))ADIM.ok.add(x.dataset.s)})}
   const ilk=A.find(x=>!ADIM.ok.has(x.dataset.s)||adimHata(x.dataset.s));if(ilk)ADIM.ok.delete(ilk.dataset.s);adimAc((ilk||A[A.length-1]).dataset.s,false)}
 function alanHata(x,h){x.querySelectorAll(".hata").forEach(a=>a.classList.remove("hata"));const e=x.querySelector(".serr");e.textContent=h?h[0]:"";
   if(h&&h[1]){const f=$(h[1]);if(f){const a=f.closest(".area");if(a)a.classList.add("hata");f.focus({preventScroll:true})}}}
@@ -1633,6 +1680,7 @@ async function send(){
   else if(st.zaman==="ileri"&&!ileriGecerli())err="Teslim gününü ve saatini seçin.";
   else if(!masa&&SAAT&&!SAAT.acik&&st.zaman!=="ileri")err=SAAT.mesaj;
   else if(!masa&&!UYE&&!/^5\d{9}$/.test(tel))err="Telefon doğrulaması için cep telefonu numaranızı yazın.";
+  else if(!$("input[name=pay]:checked"))err="Yemek kartınızı seçin.";
   else if(!masa&&!$("#sozk").checked)err="Ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylayın.";
   $("#ferr").textContent=err;if(err)return;
   const telOnay=UYE||masa?null:telOnayAl(tel);if(!masa&&!UYE&&!telOnay&&!smsYok()){telDogrulaAc(tel);return}
