@@ -703,6 +703,10 @@ header::after{display:none}
 .brand span{font-family:"BurgeratorLogo","Rockwell",serif!important;font-weight:700!important;letter-spacing:-.05em!important;text-transform:lowercase!important;font-size:23px!important}
 
 /* Cerez uyarisi (KVKK): reklam etiketi yalniz onaydan sonra yuklenir */
+.sipt{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px}
+/* Sade adres (Uber Eats tarzı) */
+#addr .three.iki{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+#addr .lock[hidden]{display:none!important}
 /* Yemek kartı açılır liste */
 #odeme .ykh{display:none!important}
 #odeme .ykb{display:flex;align-items:center;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -801,15 +805,15 @@ body.masa .pk,body.masa #addr,body.masa #zaman,body.masa #davetw{display:none!im
           <div id="kayitli" class="area" hidden></div>
           <button type="button" class="konum" id="konum">Konumumu kullan</button>
           <div class="kbilgi" id="kbilgi" hidden></div>
-          <div class="area ac"><label for="sokak">Sokak</label><input id="sokak" autocomplete="off" placeholder="Örn. Talatpaşa Caddesi" required role="combobox" aria-autocomplete="list" aria-controls="acl" aria-expanded="false"><ul id="acl" role="listbox" hidden></ul></div>
+          <div class="area ac"><label for="sokak">Adres</label><input id="sokak" autocomplete="off" placeholder="Sokak adını yazın, listeden seçin" required role="combobox" aria-autocomplete="list" aria-controls="acl" aria-expanded="false"><ul id="acl" role="listbox" hidden></ul></div>
           <div class="lock" id="lock"></div>
           <select id="mh" hidden aria-label="Mahalle" style="margin-bottom:12px"></select>
-          <div class="three">
+          <div class="three iki">
             <div class="area"><label for="bina">Bina no</label><input id="bina" inputmode="numeric" required></div>
-            <div class="area"><label for="kat">Kat</label><input id="kat" inputmode="numeric"></div>
-            <div class="area"><label for="daire">Daire no</label><input id="daire" inputmode="numeric" required></div>
+            <div class="area"><label for="daire">Daire / kat</label><input id="daire" required placeholder="Örn. 3, 2. kat"></div>
+            <input id="kat" type="hidden">
           </div>
-          <div class="area"><label for="tarif">Tarif</label><input id="tarif" placeholder="Bina adı, tarif (isteğe bağlı)"></div>
+          <div class="area"><label for="tarif">Kuryeye not</label><input id="tarif" placeholder="İsteğe bağlı, örn. mavi kapı"></div>
           <div id="mapbox" hidden><div class="mapw"><div id="gmap"></div><div class="cap">Haritayı kaydırıp pini kapınıza getirin</div><svg class="pin" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 0C7.6 0 0 7.4 0 16.6 0 29 17 46 17 46s17-17 17-29.4C34 7.4 26.4 0 17 0z" fill="#ffa200"/><circle cx="17" cy="16.5" r="6.5" fill="#140c00"/></svg></div></div>
           <div class="hint" id="khint" style="margin:-4px 0 4px"></div><div class="mhfix" id="mhfix" hidden></div>
         </div>
@@ -873,6 +877,20 @@ body.masa .pk,body.masa #addr,body.masa #zaman,body.masa #davetw{display:none!im
 <script>
 {
 const API="https://burgerator-siparis.cansencan149.workers.dev";
+// ===== Sipariş hunisi (Can, 2026-12-13): çerezsiz ve anonim; cihazda hiçbir şey saklanmaz, isim/telefon/adres gönderilmez =====
+const HUNI=(()=>{const U="https://burgerator-olay.cansencan149.workers.dev/o",g=new Set();let id="";
+  try{const a=new Uint8Array(10);crypto.getRandomValues(a);id=[...a].map(x=>(x%36).toString(36)).join("")+Date.now().toString(36).slice(-4)}catch(e){id=(Math.random().toString(36)+"00000000").slice(2,14)}
+  let k="dogrudan";try{const q=new URLSearchParams(location.search),kq=(q.get("kaynak")||"").toLowerCase(),r=document.referrer||"",rh=r?new URL(r).hostname:"";
+    if(q.get("masa"))k="masa";
+    else if(q.get("gclid")||q.get("gbraid")||q.get("wbraid")||q.get("sl")||kq==="reklam"||/^(cpc|ppc|paid)$/i.test(q.get("utm_medium")||""))k="google-reklam";
+    else if(kq==="ana-ekran"||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)k="ana-ekran";
+    else if(kq==="harita"||/^maps\.google\./i.test(rh))k="google-harita";
+    else if(/(^|\.)google\.[a-z.]+$/i.test(rh))k="google-arama";
+    else if(rh&&!/(^|\.)burgerator\.com\.tr$/i.test(rh))k="diger"}catch(e){}
+  const mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?"m":"d";
+  const f=(a,d)=>{try{if(g.has(a)||navigator.webdriver)return;g.add(a);const b=JSON.stringify({o:id,k,a,c:mob,d:d==null?null:String(d).slice(0,80)});
+    if(!(navigator.sendBeacon&&navigator.sendBeacon(U,new Blob([b],{type:"text/plain"}))))fetch(U,{method:"POST",body:b,keepalive:true,mode:"no-cors"}).catch(()=>{})}catch(e){}};
+  f.kaynak=k;f("ziyaret");return f})();
 const IMG=API+"/img/"; // ürün fotoğrafları bizim sunucuda (Cloudflare KV), qrall'a bağlı değil
 // Adisyo'da olmayan bilgiler: fotoğraf, açıklama, çıkarılabilir malzemeler (qrall menüsünden)
 const EK={
@@ -914,7 +932,8 @@ try{const q=new URLSearchParams(location.search),k=(q.get("masa")||"").replace(/
   if(MASA){st.mode="masa";sessionStorage.setItem(MASA_K,JSON.stringify(MASA))}}catch(e){}
 const masaAd=()=>MASA?[MASA.alan,MASA.ad].filter(Boolean).join(" · ")||"Masa":"";
 try{const o=JSON.parse(localStorage.getItem("bgr-cart2")||"{}");if(Array.isArray(o.cart))st.cart=o.cart}catch(e){}
-const save=()=>{try{localStorage.setItem("bgr-cart2",JSON.stringify(st))}catch(e){}};
+let HQ=st.cart.reduce((a,l)=>a+(l.q||0),0);
+const save=()=>{const n=st.cart.reduce((a,l)=>a+(l.q||0),0);if(n>HQ)HUNI("sepet");HQ=n;try{localStorage.setItem("bgr-cart2",JSON.stringify(st))}catch(e){}};
 const fiyat=u=>st.mode==="masa"?(u.masa!=null?u.masa:u.paket):st.mode==="paket"?u.paket:u.gelal;
 function satir(l){const h=U[l.uid];if(!h)return null;const f=fiyat(h.u);if(f==null)return null;
   let ek=0;for(const g of h.p.secenekler)for(const x of g.urunler)if(l.secim.includes(x.id))ek+=x.ek;return (f+ek)*l.q}
@@ -922,12 +941,12 @@ function satir(l){const h=U[l.uid];if(!h)return null;const f=fiyat(h.u);if(f==nu
 async function yukle(){
   $("#cats").innerHTML='<p style="color:var(--mute)">Menü yükleniyor…</p>';
   try{
-    const r=await fetch(API+"/menu"),d=await r.json();if(!d.kategoriler)throw new Error(d.hata||"menü yok");
+    const r=await fetch(API+"/menu"),d=await r.json();if(!d.kategoriler)throw new Error(d.hata||"menü yok");HUNI("menu");
     MENU=d.kategoriler.map(c=>({ad:c.ad,goster:(KAT[c.ad]||[c.ad])[0],not:(KAT[c.ad]||["",""])[1],id:"k"+Math.abs([...c.ad].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)),
       urunler:c.urunler.map(p=>{const e=EK[anahtar(p.ad)]||null,oz=p.ozel||{};p.birimler.forEach(u=>U[u.id]={p,u});return {...p,kisa:oz.ad?oz.ad.replace(/\s*men[üu]$/i,""):kisa(p.ad),img:oz.foto?IMG+oz.foto:e?IMG+e[0]:"",d:oz.aciklama!=null?oz.aciklama:e?e[1]:"",cikar:e?e[2]:[],pop:oz.populer!=null?(oz.populer?1:0):e?e[3]:0}})}));
     st.cart=st.cart.filter(l=>U[l.uid]&&!U[l.uid].p.tukendi);
     ciz();render();
-  }catch(e){$("#cats").innerHTML=`<div class="box"><h2 class="disp">Menü şu an açılamadı</h2><p>Lütfen sayfayı yenileyin ya da <a href="tel:+902125550515" style="color:var(--amber2)">0212 555 05 15</a> numarasından sipariş verin.</p></div>`}
+  }catch(e){HUNI("menu-hata",e&&e.message);$("#cats").innerHTML=`<div class="box"><h2 class="disp">Menü şu an açılamadı</h2><p>Lütfen sayfayı yenileyin ya da <a href="tel:+902125550515" style="color:var(--amber2)">0212 555 05 15</a> numarasından sipariş verin.</p></div>`}
 }
 const IK_KALP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.2-9.4C1.7 7.4 3.9 4.3 7.2 4.3c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.3 0 5.5 3.1 4.4 6.6-1.6 4.8-9.2 9.4-9.2 9.4z"/></svg>';
 function kartHTML(p){
@@ -945,7 +964,7 @@ function ciz(){
 
 // ürün penceresi
 let cur=null;
-function openP(uid){
+function openP(uid){HUNI("urun");
   const p=U[uid].p,pe=MENU.flatMap(c=>c.urunler).find(x=>x.id===p.id);
   const bir=p.birimler.filter(u=>fiyat(u)!=null);
   cur={p,pe,uid:bir.length>1?null:bir[0].id,secim:{},out:[],yan:[],q:1};
@@ -1066,7 +1085,8 @@ function bKapali(i){return i!==""&&i!=null&&!!BOLGE[+i]&&!!BOLGE[+i][4]}function
 function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML="";
   if(!KONUM){h.textContent="";return}
   const m=MHUYUM,km=uzak(KONUM);
-  if(!m||!m.ad){h.className="hint"+(km>9?"":" ok");h.textContent=km>9?`Pin restorana ${km.toFixed(1)} km uzakta. Lütfen kontrol edin.`:`Konum eklendi (restorana ${km.toFixed(1)} km).`;return}
+  if(!(m&&m.idx>=0&&bKapali(m.idx)))kbSon=null; // pin kapalı mahalleden çıkınca pencere tekrar açılabilsin
+  if(!m||!m.ad){h.className="hint"+(km>9?"":" ok");h.textContent=km>9?`Pin restorana ${km.toFixed(1)} km uzakta. Lütfen kontrol edin.`:"";return}
   const ad=guzel(m.ad.replace(/\s*(Mahallesi|Mah\.?|Mh\.?)$/i,""));
   if(m.disari||(m.idx<0&&km>9)){h.className="hint";h.style.color="var(--bad)";h.textContent=`Pin ${ad}${m.ilce?", "+m.ilce:""} bölgesinde. Bu adrese paket servisimiz yok.`;return}
   h.style.color="";
@@ -1104,7 +1124,7 @@ $("#sokak").addEventListener("keydown",e=>{if($("#acl").hidden)return;
   else if(e.key==="Enter"&&acSel>-1){e.preventDefault();acSec(acSel)}else if(e.key==="Escape"){e.stopPropagation();acKapat()}});
 $("#sokak").addEventListener("blur",()=>setTimeout(acKapat,150));
 $("#acl").addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();acSec(+li.dataset.i)}});
-async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;if(ADRSEC){ADRSEC=null;["#bina","#kat","#daire","#tarif"].forEach(x=>$(x).value="");kayitliCiz()}
+async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;kbSon=null;if(ADRSEC){ADRSEC=null;["#bina","#kat","#daire","#tarif"].forEach(x=>$(x).value="");kayitliCiz()}
   try{const pl=pr.toPlace();await pl.fetchFields({fields:["location","addressComponents"]});TOKEN=null;
     const c=pl.addressComponents||[],bul=t=>(c.find(x=>x.types.includes(t))||{}).longText||"";
     $("#sokak").value=bul("route")||pr.mainText?.text||$("#sokak").value;const no=bul("street_number");if(no&&!$("#bina").value)$("#bina").value=no;
@@ -1113,7 +1133,7 @@ async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;if(ADRSEC){AD
       if(mah){mhAyarla(mah,bul("administrative_area_level_2"),p);mhKontrol()}else{sonPin="";}
       await haritaAc(p,18);if(!mah)setTimeout(pinOku,600)}
     ($("#bina").value?$("#daire"):$("#bina")).focus()}catch(e){}}
-$("#konum").onclick=()=>{
+$("#konum").onclick=()=>{kbSon=null;
   const kb=$("#kbilgi");kb.hidden=true;
   if(!navigator.geolocation){kb.hidden=false;kb.textContent="Tarayıcınız konum paylaşmayı desteklemiyor. Adresinizi aşağıya yazabilirsiniz.";return}
   $("#khint").textContent="Konum alınıyor…";
@@ -1190,6 +1210,7 @@ const YASAL={
  kvkk:()=>KVKK,
  cerez:()=>`<h3 class="disp">Çerez politikası</h3><p><i>Taslak metin, yayından önce hukuki kontrol yapılacaktır.</i></p>
   <h4>Zorunlu olanlar</h4><p>Sepetiniz, üyelik oturumunuz, kayıtlı adresiniz ve siparişlerinizi görebilmeniz için tarayıcınızın yerel depolama alanı kullanılır. Bunlar sitenin çalışması için gereklidir, izin gerektirmez ve üçüncü taraflarla paylaşılmaz.</p>
+  <h4>Anonim sipariş istatistiği</h4><p>Sitenin nerede zorlandığını görmek için sayfa açıldığında, ürün açıldığında, sepete eklendiğinde ve sipariş adımları geçildiğinde kendi sunucumuza adsız bir sayım gönderilir. Bu sayım çerez kullanmaz, cihazınızda bir şey saklamaz; ad, telefon, adres ve IP adresi kaydedilmez, kimseyle paylaşılmaz.</p>
   <h4>Reklam ölçümü (isteğe bağlı)</h4><p>Yalnız izin verirseniz Google Ads etiketi yüklenir. Hangi reklamın sipariş getirdiğini ölçmek için Google'a sipariş numarası ve tutarı gönderilir; ad, telefon ve adres gönderilmez. Google bu amaçla çerez kullanır ve veriler yurt dışına aktarılabilir. İzin vermezseniz etiket hiç yüklenmez.</p>
   <h4>Tercihinizi değiştirme</h4><p>Sayfanın altındaki "Çerez tercihleri" bağlantısından istediğiniz zaman izin verebilir veya izninizi geri alabilirsiniz.</p>
   <h4>İletişim</h4>${saticiHTML()}`,
@@ -1314,9 +1335,11 @@ function render(){
   $("#lock").innerHTML=lb?`<div><small>Teslimat mahallesi${MHOTO?" · adresinizden belirlendi":""}</small><b>${esc(lb[1].replace(/ Mh\.$/,""))} Mah., ${esc(lb[0])} / İstanbul</b><small>Min. sipariş ${lb[2]} ₺</small></div><button type="button" id="mhdeg">Değiştir</button>`
     :`<div><small>Teslimat mahallesi</small><b>${GKEY?"Adresinizi yazınca otomatik belirlenir":"Mahallenizi listeden seçin"}</b></div>${GKEY?`<button type="button" id="mhdeg">Listeden seç</button>`:""}`;
   $("#mh").hidden=!(MHSEC||(!GKEY&&!lb));$("#mh").value=st.mh;
+  // Sade adres (Can 2026-12-12): mahalle adresten bulunduysa satır görünmez; yalnız bulunamazsa ya da elle seçimde görünür
+  $("#lock").hidden=!!(GKEY&&(lb?MHOTO&&!MHSEC:!KONUM&&!MHSEC));
 }
-function go(v){if(v==="co"&&window.__adsOdeme)window.__adsOdeme();if(v==="co")setTimeout(()=>{try{adimBasla()}catch(e){}},0);$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.body.classList.toggle("co",v==="co");$(".tabs").style.display=v==="menu"?"":"none";scrollTo(0,0);render();
-  if(v==="co"&&st.mode==="paket"&&GKEY&&!MAP)haritaAc(KONUM||REST,KONUM?18:15).then(ok=>{if(ok&&!KONUM)$("#khint").textContent="Adresinizi yazın veya haritada pini kapınıza getirin."});
+function go(v){if(v==="co")HUNI("odeme");if(v==="co"&&window.__adsOdeme)window.__adsOdeme();if(v==="co")setTimeout(()=>{try{adimBasla()}catch(e){}},0);$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.body.classList.toggle("co",v==="co");$(".tabs").style.display=v==="menu"?"":"none";scrollTo(0,0);render();
+  if(v==="co"&&st.mode==="paket"&&GKEY&&!MAP&&KONUM)haritaAc(KONUM,18);
   if(v==="co"){varsayilanAdres();mhKontrol();zamanCiz()}}
 $("#home").onclick=e=>{e.preventDefault();go("menu")};
 
@@ -1492,6 +1515,7 @@ function sipKart(s){if(s.kanal==="masa")return sipKartMasa(s);const adim=s.durum
   else{bas="Siparişiniz alındı, hazırlanıyor";alt=sure}
   const t=new Date(s.zaman),tarih=t.toLocaleDateString("tr-TR",{day:"numeric",month:"long",timeZone:"Europe/Istanbul"})+" "+t.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Istanbul"});
   return `<div class="sipk d-${esc(s.durum)}"><div class="sipu"><span>${tarih} · No ${esc(String(s.no))}${s.test?" · Test":""}</span><b>${tl(s.tutar)}</b></div><div class="sipd">${bas}</div>${alt?`<div class="sipa">${alt}</div>`:""}`+
+   (s.kuryeTakip&&/^[A-Za-z0-9_-]{4,80}$/.test(String(s.kuryeTakip))&&s.durum!=="teslim"&&s.durum!=="iptal"?`<a class="sipb sipt" href="https://panel.burgerator.com.tr/t/${encodeURIComponent(s.kuryeTakip)}" target="_blank" rel="noopener">Kuryeyi canlı takip et</a>`:"")+
    (adim>=0?`<div class="sipbar">${[0,1,2].map(i=>`<i class="${i<=adim?"on":""}"></i>`).join("")}</div><div class="sipet"><span>Alındı</span><span>Yolda</span><span>Teslim</span></div>`:"")+(s.ozet?`<div class="sipo">${esc(s.ozet)}</div>`:"")+
    (s.durum==="planli"&&s.k?`<button type="button" class="sipb kirmizi" data-sipiptal="${esc(s.k)}">Siparişi iptal et</button>`:s.sepet&&s.sepet.length&&s.k?`<button type="button" class="sipb" data-tekrar="${esc(s.k)}">Tekrar sipariş ver</button>`:"")+`</div>`}
 function sipKartMasa(s){const adim=s.durum==="iptal"?-1:s.durum==="teslim"?2:s.durum==="hazir"||s.durum==="yolda"?1:0;
@@ -1554,7 +1578,7 @@ function adrKayCiz(){const el=$("#adrkay");if(!el)return;
   el.innerHTML=UYE&&!ADRSEC?`<div class="adet" role="radiogroup" aria-label="Adres adı">${["Ev","İş","Diğer"].map(x=>`<button type="button" role="radio" aria-checked="${ADRK.etiket===x}" class="${ADRK.etiket===x?"on":""}" data-et="${x}">${x}</button>`).join("")}</div>`:""}
 $("#adrkay").addEventListener("click",e=>{const b=e.target.closest("[data-et]");if(b){ADRK.etiket=b.dataset.et;adrKayCiz()}});
 function adresUygula(a){
-  $("#sokak").value=a.sokak||"";$("#bina").value=a.bina||"";$("#kat").value=a.kat||"";$("#daire").value=a.daire||"";$("#tarif").value=a.tarif||"";
+  $("#sokak").value=a.sokak||"";$("#bina").value=a.bina||"";$("#kat").value="";$("#daire").value=a.kat&&!/kat/i.test(a.daire||"")?`${a.daire||""}, ${a.kat}. kat`:a.daire||"";$("#tarif").value=a.tarif||"";
   ADRSEC=a.id||null;if(a.etiket){ADRK.etiket=a.etiket;adrKayCiz()}
   const b=BOLGE[+a.bolge];
   if(b&&isFinite(a.lat)&&isFinite(a.lng)&&a.lat!==null){const p={lat:+a.lat,lng:+a.lng};KONUM=p;pinAktif=true;sonPin=p.lat.toFixed(4)+","+p.lng.toFixed(4);MHMAN=null;
@@ -1618,8 +1642,8 @@ function adimHata(k){const masa=st.mode==="masa",pk=st.mode==="paket";
     if($("#sokak").value.trim().length<3)return ["Cadde / sokak adını yazın.","#sokak"];
     if(st.mh==="")return [GKEY?"Adresinizi önerilerden seçin; mahalle otomatik belirlenir (ya da listeden seçin).":"Mahallenizi seçin.","#sokak"];
     if(!$("#bina").value.trim())return ["Bina numarasını yazın.","#bina"];
-    if(!$("#daire").value.trim())return ["Daire numarasını yazın.","#daire"];
-    if(GKEY&&!KONUM)return ["Adresinizi önerilerden seçin veya haritada pini kapınıza getirin.","#sokak"];
+    if(!$("#daire").value.trim())return ["Daire numarasını yazın (kat isteğe bağlı).","#daire"];
+    if(GKEY&&!KONUM){if($("#mapbox").hidden)haritaAc(REST,15);return ["Adresinizi önerilerden seçin veya haritada pini kapınıza getirin.","#sokak"]}
     const pe=pinEngel();if(pe)return [pe,null]}
   if(k==="zaman"&&!masa){if(st.zaman==="ileri"&&!ileriGecerli())return ["Teslim gününü ve saatini seçin.",null];
     if(SAAT&&!SAAT.acik&&st.zaman!=="ileri")return [SAAT.mesaj,null]}
@@ -1634,7 +1658,7 @@ function adimOzet(k){
   if(k==="iletisim")return `${$("#ad").value.trim()} · ${$("#tel").value.trim()}`;
   if(k==="puan")return UYE?(st.puan?"Puan kullanılıyor":st.odul?"Ödül kullanılıyor":"Puan kazanılacak"):"Üye girişi yapılmadı";
   return ""}
-function adimCiz(){const A=adimlar();
+function adimCiz(){const A=adimlar();ADIM.ok.forEach(k=>HUNI("a-"+k));
   A.forEach((x,i)=>{const k=x.dataset.s,on=ADIM.on===k,ok=ADIM.ok.has(k);x.classList.toggle("on",on);x.classList.toggle("ok",ok&&!on);
     x.querySelector(".sno").textContent=ok&&!on?"✓":String(i+1);x.querySelector(".ssum").textContent=ok&&!on?adimOzet(k):"";
     const b=x.querySelector(".sbtn");if(b&&k==="adres")b.textContent=ADRSEC&&UYE?"Bu adrese gönder":"Adresimi kaydet";
@@ -1682,9 +1706,9 @@ async function send(){
   else if(!masa&&!UYE&&!/^5\d{9}$/.test(tel))err="Telefon doğrulaması için cep telefonu numaranızı yazın.";
   else if(!$("input[name=pay]:checked"))err="Yemek kartınızı seçin.";
   else if(!masa&&!$("#sozk").checked)err="Ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylayın.";
-  $("#ferr").textContent=err;if(err)return;
+  $("#ferr").textContent=err;if(err){HUNI("eksik",err);return}
   const telOnay=UYE||masa?null:telOnayAl(tel);if(!masa&&!UYE&&!telOnay&&!smsYok()){telDogrulaAc(tel);return}
-  gonderiliyor=true;const btn=$("#send");btn.disabled=true;btn.textContent="Gönderiliyor…";
+  HUNI("gonder");gonderiliyor=true;const btn=$("#send");btn.disabled=true;btn.textContent="Gönderiliyor…";
   const body={tip:st.mode,masa:masa&&MASA?MASA.k:null,ad:ad||"",soyad:soy.join(" "),tel,bolge:st.mh===""?null:+st.mh,sokak:$("#sokak").value,bina:$("#bina").value,kat:$("#kat").value,daire:$("#daire").value,tarif:$("#tarif").value,konum:KONUM,
     odeme:$("input[name=pay]:checked").value,not:$("#not").value,website:$("#hp").value,puanKullan:!!(st.puan&&UYE&&(UYE.puan||0)>=PMIN),adresKaydet:UYE?ADRK.kaydet:false,adresEtiket:ADRK.etiket,sozlesme:true,sozlesmeSurum:SOZ_SURUM,telOnay,ileri:st.zaman==="ileri"?st.ileri:null,odul:st.odul||null,davet:($("#davetw").hidden?"":$("#davet").value.trim())||null,
     sepet:st.cart.map(l=>({id:l.uid,adet:l.q,secim:l.secim,cikar:l.cikar,not:l.note}))};
@@ -1696,7 +1720,7 @@ async function send(){
     if(!d.ok)throw new Error(d.hata||"Sipariş iletilemedi.");
     if(UYE&&d.bakiye){UYE.puan=d.bakiye.puan;UYE.bekleyen=d.bakiye.bekleyen;uyeKaydet()}st.puan=false;uyeHepsi();
     const {sub,b}=totals();
-    $("#ono").textContent=d.siparisNo;sipEkle(d.takip);SON_TAKIP=d.siparisNo;sipYukle();sipIzle();
+    if(!d.test)HUNI("tamam",d.siparisNo);$("#ono").textContent=d.siparisNo;sipEkle(d.takip);SON_TAKIP=d.siparisNo;sipYukle();sipIzle();
     $("#dbaslik").textContent=d.ileri?"Siparişiniz planlandı":"Siparişiniz alındı";if(!masa)adsSiparis(d);if(d.davetMesaj||d.davetIndirim){try{localStorage.removeItem(DAVK)}catch(x){}}st.odul=null;if(UYE)sadakatYukle();
     $("#osum").textContent=(masa?`${tl(d.toplam??sub)} · ${masaAd()} · Siparişiniz hazırlanıp masanıza getirilecek (yaklaşık 10–15 dk) · Ödeme masada: ${odemeAd(body.odeme)}`:st.mode==="paket"?`${tl(d.toplam??sub)} · ${b[1].replace(/ Mh\.$/,"")}, ${b[0]} adresine paket servis · ${d.ileri?"Teslim: "+trTarih(d.ileri):"Tahmini teslim "+teslimSure(b)+" dk"} · Kapıda ödeme: ${odemeAd(body.odeme)}`:`${tl(d.toplam??sub)} · Gel-al, Talatpaşa Cd. 62/A · Yaklaşık 10 dakikada hazır`)+(d.puanIndirim?` · ${tl(d.puanIndirim)} puan kullanıldı`:"")+(d.kazanilacak?` · ${tl(d.kazanilacak)} puan kazandınız${d.test?"":" (teslimden sonra hesabınıza geçer)"}`:"")+(d.test?" · TEST: Adisyo'ya gönderilmedi":"");
     window.SON_TEST=d.gonderilecek||null;
@@ -1704,7 +1728,7 @@ async function send(){
       else{try{if(ADRK.hatirla){YEREL_ADR={bolge:body.bolge,sokak:body.sokak,bina:body.bina,kat:body.kat,daire:body.daire,tarif:body.tarif,lat:KONUM&&KONUM.lat,lng:KONUM&&KONUM.lng,ad:$("#ad").value.trim(),tel};localStorage.setItem(YEREL,JSON.stringify(YEREL_ADR))}
         else{YEREL_ADR=null;localStorage.removeItem(YEREL)}}catch(e){}}}
     st.cart=[];save();$("#sozk").checked=false;go("done");
-  }catch(e){$("#ferr").textContent=e.message+" Sorun sürerse 0212 555 05 15'i arayın."}
+  }catch(e){HUNI("hata",e.message);$("#ferr").textContent=e.message+" Sorun sürerse 0212 555 05 15'i arayın."}
   finally{gonderiliyor=false;render()}
 }
 odemeCiz();masaCiz();render();uyeHepsi();hesapYenile();yukle();saatYukle();masaYukle();odemeYukle();altbilgiCiz();setInterval(()=>{saatYukle();masaYukle()},60000);
