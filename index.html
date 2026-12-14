@@ -833,7 +833,7 @@ body.masa .pk,body.masa #addr,body.masa #zaman,body.masa #davetw{display:none!im
         <div class="pbox" id="pbox"></div>
         <div class="serr" role="alert"></div><button type="button" class="sbtn" data-ileri>Devam et</button></div></section>
         <section class="stp" data-s="odeme" data-k="Ödeme"><header class="sh"><span class="sno">5</span><div class="stt"><b>Ödeme</b><small class="ssum"></small></div><button type="button" class="sdeg">Değiştir</button></header><div class="sb">
-        <fieldset>
+        <fieldset class="pk">
           <legend>Ödeme <small class="opt" id="odemeYer">Kapıda</small></legend>
           <div id="odeme"></div>
         </fieldset>
@@ -931,9 +931,11 @@ try{const q=new URLSearchParams(location.search),k=(q.get("masa")||"").replace(/
   else{const o=JSON.parse(sessionStorage.getItem(MASA_K)||"null");if(o&&o.k&&Date.now()-o.t<MASA_SURE)MASA=o}
   if(MASA){st.mode="masa";sessionStorage.setItem(MASA_K,JSON.stringify(MASA))}}catch(e){}
 const masaAd=()=>MASA?[MASA.alan,MASA.ad].filter(Boolean).join(" · ")||"Masa":"";
-try{const o=JSON.parse(localStorage.getItem("bgr-cart2")||"{}");if(Array.isArray(o.cart))st.cart=o.cart}catch(e){}
-let HQ=st.cart.reduce((a,l)=>a+(l.q||0),0);
-const save=()=>{const n=st.cart.reduce((a,l)=>a+(l.q||0),0);if(n>HQ)HUNI("sepet");HQ=n;try{localStorage.setItem("bgr-cart2",JSON.stringify(st))}catch(e){}};
+// Masa sepeti paket sepetinden ayrı (Can, 2026-12-14): QR ile gelen müşteri eski paket sepetini görmez; masa sepeti yalnız bu sekmede
+const SEPET_K=()=>st.mode==="masa"?[sessionStorage,"bgr-cart-masa"]:[localStorage,"bgr-cart2"];
+function sepetYukle(){st.cart=[];try{const [d,k]=SEPET_K(),o=JSON.parse(d.getItem(k)||"{}");if(Array.isArray(o.cart))st.cart=o.cart}catch(e){}HQ=st.cart.reduce((a,l)=>a+(l.q||0),0)}
+let HQ=0;sepetYukle();
+const save=()=>{const n=st.cart.reduce((a,l)=>a+(l.q||0),0);if(n>HQ)HUNI("sepet");HQ=n;try{const [d,k]=SEPET_K();d.setItem(k,JSON.stringify({cart:st.cart}))}catch(e){}};
 const fiyat=u=>st.mode==="masa"?(u.masa!=null?u.masa:u.paket):st.mode==="paket"?u.paket:u.gelal;
 function satir(l){const h=U[l.uid];if(!h)return null;const f=fiyat(h.u);if(f==null)return null;
   let ek=0;for(const g of h.p.secenekler)for(const x of g.urunler)if(l.secim.includes(x.id))ek+=x.ek;return (f+ek)*l.q}
@@ -1320,13 +1322,14 @@ function bilgiCiz(){const el=$("#bchips");if(!el)return;const c=[];
     c.push(`<li>Min. sipariş ${b?b[2]:300} ₺${b?"":"'den başlar"}</li>`)}
   c.push(`<li>Kapıda nakit, kart, yemek kartı</li>`);el.innerHTML=c.join("")}
 function masaCiz(){const el=$("#masab");if(!el)return;document.body.classList.toggle("masa",st.mode==="masa");
+  {const so=document.querySelector('#form .stp[data-s="odeme"]');if(so){const m=st.mode==="masa";so.dataset.k=m?"Onay":"Ödeme";so.querySelector(".stt b").textContent=m?"Sipariş notu":"Ödeme"}}
   if(st.mode!=="masa"||!MASA){el.hidden=true;return}el.hidden=false;
   el.innerHTML=`<span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9h16M6 9v10M18 9v10M3 6h18"/></svg></span><span class="mt"><b>${esc(masaAd()||"Masanız")}</b><small>Siparişiniz masanıza gelir, ödemeyi masada yaparsınız.${UYE?"":" Cep numaranızla giriş yapın, puan kazanın."}</small></span><button type="button" id="masacik">Paket servis</button>`;
-  $("#masacik").onclick=()=>{MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(e){}st.mode="paket";masaCiz();saatYukle();render()};
+  $("#masacik").onclick=()=>{MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(e){}st.mode="paket";sepetYukle();masaCiz();saatYukle();render()};
   const la=$("label[for=ad]"),lt=$("label[for=tel]");if(la)la.textContent="Adınız";if(lt)lt.textContent="Telefon";const ia=$("#ad"),it=$("#tel");if(ia)ia.placeholder="İsteğe bağlı";if(it&&!UYE)it.placeholder="İsteğe bağlı";
   const oy=$("#odemeYer");if(oy)oy.textContent="Masada";const n=$("#not");if(n)n.placeholder="İsteğe bağlı, örn. soslar ayrı gelsin"}
 async function masaYukle(){if(!MASA)return;try{const d=await fetch(API+"/masa?k="+encodeURIComponent(MASA.k)).then(r=>r.json());
-  if(!d.ok){alert2&&alert2(d.hata||"Bu masa QR kodu geçerli değil.");MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(e){}st.mode="paket";masaCiz();saatYukle();render();return}
+  if(!d.ok){alert2&&alert2(d.hata||"Bu masa QR kodu geçerli değil.");MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(e){}st.mode="paket";sepetYukle();masaCiz();saatYukle();render();return}
   Object.assign(MASA,{ad:d.ad,alan:d.alan,acik:d.acik,mesaj:d.mesaj});try{sessionStorage.setItem(MASA_K,JSON.stringify(MASA))}catch(e){}}catch(e){}masaCiz();saatCiz()}
 function render(){
   $$(".mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));bilgiCiz();
@@ -1659,7 +1662,7 @@ function adimHata(k){const masa=st.mode==="masa",pk=st.mode==="paket";
 function adimOzet(k){
   if(k==="adres"){const b=BOLGE[+st.mh];return `${$("#sokak").value.trim()} No:${$("#bina").value.trim()} D:${$("#daire").value.trim()}${b?" · "+b[1].replace(/ Mh\.$/,""):""}`}
   if(k==="zaman")return st.zaman==="ileri"&&st.ileri?ileriYaz(st.ileri):"En kısa sürede";
-  if(k==="iletisim")return `${$("#ad").value.trim()} · ${$("#tel").value.trim()}`;
+  if(k==="iletisim")return [$("#ad").value.trim(),$("#tel").value.trim()].filter(Boolean).join(" · ")||"Boş bırakıldı";
   if(k==="puan")return UYE?(st.puan?"Puan kullanılıyor":st.odul?"Ödül kullanılıyor":"Puan kazanılacak"):"Üye girişi yapılmadı";
   return ""}
 function adimCiz(){const A=adimlar();ADIM.ok.forEach(k=>HUNI("a-"+k));
@@ -1714,7 +1717,7 @@ async function send(){
   const telOnay=UYE||masa?null:telOnayAl(tel);if(!masa&&!UYE&&!telOnay&&!smsYok()){telDogrulaAc(tel);return}
   HUNI("gonder");gonderiliyor=true;const btn=$("#send");btn.disabled=true;btn.textContent="Gönderiliyor…";
   const body={tip:st.mode,masa:masa&&MASA?MASA.k:null,ad:ad||"",soyad:soy.join(" "),tel,bolge:st.mh===""?null:+st.mh,sokak:$("#sokak").value,bina:$("#bina").value,kat:$("#kat").value,daire:$("#daire").value,tarif:$("#tarif").value,konum:KONUM,
-    odeme:$("input[name=pay]:checked").value,not:$("#not").value,website:$("#hp").value,puanKullan:!!(st.puan&&UYE&&(UYE.puan||0)>=PMIN),adresKaydet:UYE?ADRK.kaydet:false,adresEtiket:ADRK.etiket,sozlesme:true,sozlesmeSurum:SOZ_SURUM,telOnay,ileri:st.zaman==="ileri"?st.ileri:null,odul:st.odul||null,davet:($("#davetw").hidden?"":$("#davet").value.trim())||null,
+    odeme:masa?"nakit":$("input[name=pay]:checked").value,not:$("#not").value,website:$("#hp").value,puanKullan:!!(st.puan&&UYE&&(UYE.puan||0)>=PMIN),adresKaydet:UYE?ADRK.kaydet:false,adresEtiket:ADRK.etiket,sozlesme:true,sozlesmeSurum:SOZ_SURUM,telOnay,ileri:st.zaman==="ileri"?st.ileri:null,odul:st.odul||null,davet:($("#davetw").hidden?"":$("#davet").value.trim())||null,
     sepet:st.cart.map(l=>({id:l.uid,adet:l.q,secim:l.secim,cikar:l.cikar,not:l.note}))};
   try{
     const d=await api("/siparis",body);
@@ -1726,7 +1729,7 @@ async function send(){
     const {sub,b}=totals();
     if(!d.test)HUNI("tamam",d.siparisNo);$("#ono").textContent=d.siparisNo;sipEkle(d.takip);SON_TAKIP=d.siparisNo;sipYukle();sipIzle();
     $("#dbaslik").textContent=d.ileri?"Siparişiniz planlandı":"Siparişiniz alındı";if(!masa)adsSiparis(d);if(d.davetMesaj||d.davetIndirim){try{localStorage.removeItem(DAVK)}catch(x){}}st.odul=null;if(UYE)sadakatYukle();
-    $("#osum").textContent=(masa?`${tl(d.toplam??sub)} · ${masaAd()} · Siparişiniz hazırlanıp masanıza getirilecek (yaklaşık 10–15 dk) · Ödeme masada: ${odemeAd(body.odeme)}`:st.mode==="paket"?`${tl(d.toplam??sub)} · ${b[1].replace(/ Mh\.$/,"")}, ${b[0]} adresine paket servis · ${d.ileri?"Teslim: "+trTarih(d.ileri):"Tahmini teslim "+teslimSure(b)+" dk"} · Kapıda ödeme: ${odemeAd(body.odeme)}`:`${tl(d.toplam??sub)} · Gel-al, Talatpaşa Cd. 62/A · Yaklaşık 10 dakikada hazır`)+(d.puanIndirim?` · ${tl(d.puanIndirim)} puan kullanıldı`:"")+(d.kazanilacak?` · ${tl(d.kazanilacak)} puan kazandınız${d.test?"":" (teslimden sonra hesabınıza geçer)"}`:"")+(d.test?" · TEST: Adisyo'ya gönderilmedi":"");
+    $("#osum").textContent=(masa?`${tl(d.toplam??sub)} · ${masaAd()} · Siparişiniz hazırlanıp masanıza getirilecek (yaklaşık 10–15 dk) · Ödeme masada`:st.mode==="paket"?`${tl(d.toplam??sub)} · ${b[1].replace(/ Mh\.$/,"")}, ${b[0]} adresine paket servis · ${d.ileri?"Teslim: "+trTarih(d.ileri):"Tahmini teslim "+teslimSure(b)+" dk"} · Kapıda ödeme: ${odemeAd(body.odeme)}`:`${tl(d.toplam??sub)} · Gel-al, Talatpaşa Cd. 62/A · Yaklaşık 10 dakikada hazır`)+(d.puanIndirim?` · ${tl(d.puanIndirim)} puan kullanıldı`:"")+(d.kazanilacak?` · ${tl(d.kazanilacak)} puan kazandınız${d.test?"":" (teslimden sonra hesabınıza geçer)"}`:"")+(d.test?" · TEST: Adisyo'ya gönderilmedi":"");
     window.SON_TEST=d.gonderilecek||null;
     if(st.mode==="paket"){if(UYE){if(d.adresId){ADRSEC=d.adresId;hesapYenile()}}
       else{try{if(ADRK.hatirla){YEREL_ADR={bolge:body.bolge,sokak:body.sokak,bina:body.bina,kat:body.kat,daire:body.daire,tarif:body.tarif,lat:KONUM&&KONUM.lat,lng:KONUM&&KONUM.lng,ad:$("#ad").value.trim(),tel};localStorage.setItem(YEREL,JSON.stringify(YEREL_ADR))}
