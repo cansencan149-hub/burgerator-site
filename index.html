@@ -1063,7 +1063,11 @@ async function haritaAc(center,zoom){const g=await gLoad();if(!g)return false;$(
   if(!MAP){MAP=new g.mp.Map($("#gmap"),{center,zoom:zoom||17,styles:matchMedia("(prefers-color-scheme: dark)").matches?KOYU:[],disableDefaultUI:true,zoomControl:true,gestureHandling:"greedy",clickableIcons:false});
     GEO=new g.gc.Geocoder();MAP.addListener("dragstart",()=>{clearTimeout(geoT);pinAktif=true});MAP.addListener("idle",()=>{clearTimeout(geoT);geoT=setTimeout(pinOku,500)})}
   else{MAP.setCenter(center);if(zoom)MAP.setZoom(zoom)}return true}
-let sonPin="",pinAktif=false;
+let sonPin="",pinAktif=false,OTOADR={s:"",b:""};
+// Konumdan/pinden sokak ve bina no: yalnız kutu boşsa ya da hâlâ otomatik doldurulan değerdeyse yazılır (müşterinin yazdığı ezilmez)
+function adrDoldur(sk,no){const S=$("#sokak"),N=$("#bina");
+  if(sk&&(!S.value.trim()||S.value===OTOADR.s)){S.value=sk;OTOADR.s=sk}
+  if(!N.value.trim()||N.value===OTOADR.b){N.value=no||"";OTOADR.b=no||""}}
 function mhAyarla(mah,ilce,p){const nm=nrm(mah),ni=nrm(ilce),es=b=>{const x=nrm(b[1]);return x===nm||x.startsWith(nm)||nm.startsWith(x)};
   let idx=nm?BOLGE.findIndex(b=>nrm(b[1])===nm&&(!ni||nrm(b[0])===ni)):-1;if(idx<0&&nm)idx=BOLGE.findIndex(b=>es(b)&&(!ni||nrm(b[0])===ni));if(idx<0&&nm&&!ni)idx=BOLGE.findIndex(es);
   MHUYUM={ad:mah,ilce,idx,disari:!!ilce&&!ILCELER.includes(nrm(ilce)),km:uzak(p)}}
@@ -1072,7 +1076,7 @@ async function pinOku(){if(!MAP||!GEO||!pinAktif)return;const c=MAP.getCenter(),
   try{const {results}=await GEO.geocode({location:p});const ac=(results||[]).flatMap(r=>r.address_components||[]);
     const bul=t=>(ac.find(x=>x.types.includes(t))||{}).long_name||"";
     const mah=bul("administrative_area_level_4")||bul("neighborhood")||bul("sublocality_level_1"),ilce=bul("administrative_area_level_2");
-    mhAyarla(mah,ilce,p);
+    mhAyarla(mah,ilce,p);adrDoldur(bul("route"),bul("street_number"));
   }catch(e){MHUYUM=null}
   mhKontrol()}
 let kbSon=null;
@@ -1133,7 +1137,7 @@ async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;kbSon=null;if
       if(mah){mhAyarla(mah,bul("administrative_area_level_2"),p);mhKontrol()}else{sonPin="";}
       await haritaAc(p,18);if(!mah)setTimeout(pinOku,600)}
     ($("#bina").value?$("#daire"):$("#bina")).focus()}catch(e){}}
-$("#konum").onclick=()=>{kbSon=null;
+$("#konum").onclick=()=>{kbSon=null;if(ADRSEC){ADRSEC=null;["#sokak","#bina","#kat","#daire","#tarif"].forEach(x=>$(x).value="");kayitliCiz()}
   const kb=$("#kbilgi");kb.hidden=true;
   if(!navigator.geolocation){kb.hidden=false;kb.textContent="Tarayıcınız konum paylaşmayı desteklemiyor. Adresinizi aşağıya yazabilirsiniz.";return}
   $("#khint").textContent="Konum alınıyor…";
