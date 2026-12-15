@@ -1328,9 +1328,10 @@ function masaCiz(){const el=$("#masab");if(!el)return;document.body.classList.to
   $("#masacik").onclick=()=>{MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(e){}st.mode="paket";sepetYukle();masaCiz();saatYukle();render()};
   const la=$("label[for=ad]"),lt=$("label[for=tel]");if(la)la.textContent="Adınız";if(lt)lt.textContent="Telefon";const ia=$("#ad"),it=$("#tel");if(ia)ia.placeholder="İsteğe bağlı";if(it&&!UYE)it.placeholder="İsteğe bağlı";
   const oy=$("#odemeYer");if(oy)oy.textContent="Masada";const n=$("#not");if(n)n.placeholder="İsteğe bağlı, örn. soslar ayrı gelsin"}
+function masaKonumAl(){return new Promise(res=>{if(!navigator.geolocation)return res({ok:false,hata:"Telefonunuz konum veremiyor. Siparişinizi garsonumuza verebilirsiniz."});navigator.geolocation.getCurrentPosition(p=>res({ok:true,k:{lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}}),e=>res({ok:false,hata:e.code===1?"Masadan sipariş için konum izni gerekiyor; restoranda olduğunuzu böyle anlıyoruz. Konuma izin verip tekrar deneyin ya da siparişinizi garsonumuza verin.":"Konumunuz alınamadı. Telefonun konumunu açıp tekrar deneyin ya da siparişinizi garsonumuza verin."}),{enableHighAccuracy:true,timeout:15000,maximumAge:30000})})}
 async function masaYukle(){if(!MASA)return;try{const d=await fetch(API+"/masa?k="+encodeURIComponent(MASA.k)).then(r=>r.json());
   if(!d.ok){alert2&&alert2(d.hata||"Bu masa QR kodu geçerli değil.");MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(e){}st.mode="paket";sepetYukle();masaCiz();saatYukle();render();return}
-  Object.assign(MASA,{ad:d.ad,alan:d.alan,acik:d.acik,mesaj:d.mesaj});try{sessionStorage.setItem(MASA_K,JSON.stringify(MASA))}catch(e){}}catch(e){}masaCiz();saatCiz()}
+  Object.assign(MASA,{ad:d.ad,alan:d.alan,acik:d.acik,mesaj:d.mesaj,konum:d.konum});try{sessionStorage.setItem(MASA_K,JSON.stringify(MASA))}catch(e){}}catch(e){}masaCiz();saatCiz()}
 function render(){
   $$(".mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));bilgiCiz();
   $("#cart").innerHTML=cartHTML();$("#cart3").innerHTML=cartHTML();$("#cart2").innerHTML=cartHTML("co");
@@ -1715,14 +1716,17 @@ async function send(){
   else if(!masa&&!$("#sozk").checked)err="Ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylayın.";
   $("#ferr").textContent=err;if(err){HUNI("eksik",err);return}
   const telOnay=UYE||masa?null:telOnayAl(tel);if(!masa&&!UYE&&!telOnay&&!smsYok()){telDogrulaAc(tel);return}
+  // Can 2026-12-14: masa siparişi yalnız restoranda (konum sunucuda da kontrol edilir; panelden kapatılabilir)
+  let masaKonum=null;if(masa&&MASA&&MASA.konum!==false){gonderiliyor=true;const b0=$("#send");if(b0){b0.disabled=true;b0.textContent="Konumunuz kontrol ediliyor…"}const mk=await masaKonumAl();gonderiliyor=false;if(!mk.ok){render();$("#ferr").textContent=mk.hata;HUNI("eksik","Masa: konum alınamadı");return}masaKonum=mk.k}
   HUNI("gonder");gonderiliyor=true;const btn=$("#send");btn.disabled=true;btn.textContent="Gönderiliyor…";
-  const body={tip:st.mode,masa:masa&&MASA?MASA.k:null,ad:ad||"",soyad:soy.join(" "),tel,bolge:st.mh===""?null:+st.mh,sokak:$("#sokak").value,bina:$("#bina").value,kat:$("#kat").value,daire:$("#daire").value,tarif:$("#tarif").value,konum:KONUM,
+  const body={tip:st.mode,masa:masa&&MASA?MASA.k:null,ad:ad||"",soyad:soy.join(" "),tel,bolge:st.mh===""?null:+st.mh,sokak:$("#sokak").value,bina:$("#bina").value,kat:$("#kat").value,daire:$("#daire").value,tarif:$("#tarif").value,konum:KONUM,masaKonum,
     odeme:masa?"nakit":$("input[name=pay]:checked").value,not:$("#not").value,website:$("#hp").value,puanKullan:!!(st.puan&&UYE&&(UYE.puan||0)>=PMIN),adresKaydet:UYE?ADRK.kaydet:false,adresEtiket:ADRK.etiket,sozlesme:true,sozlesmeSurum:SOZ_SURUM,telOnay,ileri:st.zaman==="ileri"?st.ileri:null,odul:st.odul||null,davet:($("#davetw").hidden?"":$("#davet").value.trim())||null,
     sepet:st.cart.map(l=>({id:l.uid,adet:l.q,secim:l.secim,cikar:l.cikar,not:l.note}))};
   try{
     const d=await api("/siparis",body);
     if(!d.ok&&d.telDogrula&&!UYE){try{localStorage.removeItem(TO_K)}catch(x){}gonderiliyor=false;render();telDogrulaAc(tel);return}
     if(!d.ok&&(d.kapali||d.ileriHata)){saatYukle();masaYukle()}
+    if(!d.ok&&d.masaKonum){gonderiliyor=false;render();$("#ferr").textContent=d.hata;HUNI("eksik","Masa: restoranda değil");return}
     if(!d.ok&&d.masaHata){MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(x){}st.mode="paket";masaCiz()}
     if(!d.ok)throw new Error(d.hata||"Sipariş iletilemedi.");
     if(UYE&&d.bakiye){UYE.puan=d.bakiye.puan;UYE.bekleyen=d.bakiye.bekleyen;uyeKaydet()}st.puan=false;uyeHepsi();
