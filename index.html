@@ -518,7 +518,7 @@ body.q-tam .q-ft2{display:none}
         <h1 class="q-b">Menü</h1>
         <div class="q-drm" id="qdrm"></div>
         <div id="tekrarBant"></div>
-        <div class="q-srv" id="qsrv"><span class="q-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16.5" r="3"/><circle cx="18" cy="16.5" r="3"/><path d="M6 16.5h6l3-6h3M13 7h3l2 9.5M9 10.5h4"/></svg></span><div><b>Paket servis</b><small>Ücretsiz teslimat · 15–20 dk’dan başlar · en az 300 ₺</small></div></div>
+        <div class="q-srv" id="qsrv"><span class="q-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16.5" r="3"/><circle cx="18" cy="16.5" r="3"/><path d="M6 16.5h6l3-6h3M13 7h3l2 9.5M9 10.5h4"/></svg></span><div><b>Paket servis</b><small>Ücretsiz teslimat</small></div></div>
         <nav class="q-tabs" id="tabs" aria-label="Kategoriler"></nav>
         <div id="cats"></div>
       </div>
@@ -1092,7 +1092,7 @@ function sepetParca(yer){
   else alt=(SAAT&&!SAAT.acik&&!masa?`<p class="q-kh" style="color:var(--q-ink2)">Şu an kapalıyız. İleri bir saate sipariş verebilirsiniz.</p>`:"")+(yer==="yan"?`<button type="button" class="q-btn" id="tocheck">Siparişi tamamla</button>`:`<button type="button" class="q-btn q-ar" id="tocheck"><i>Siparişi tamamla</i><span class="q-tn">${tl(sub)}</span></button>`)+(TEKRAR&&!masa?"":`<div class="q-acik">${masa?"Ödemeyi masada yaparsınız":"Kapıda nakit, kart, yemek kartı"}</div>`);
   return{govde:tekrarUst()+lines+tekrarYok()+min+tp+tekrarSon()+puan+masaCikHTML(),alt}}
 function bilgiCiz(){const el=$("#qdrm");if(!el)return;const b=st.mh===""?null:BOLGE[+st.mh],masa=st.mode==="masa";
-  const ts=b?`Ücretsiz teslimat · ${teslimSure(b)} dk · en az ${b[2]} ₺`:`Ücretsiz teslimat · 15–20 dk’dan başlar · en az ${Math.min(...BOLGE.map(x=>x[2]))} ₺`;
+  const ts="Ücretsiz teslimat";
   if(SAAT){const ac=masa?!(MASA&&MASA.acik===false):!!SAAT.acik;el.className="q-drm"+(ac?"":" q-kp");
     el.innerHTML=`<span class="q-dot"></span><b>${ac?"Açık":"Kapalı"}</b>${!ac&&!masa&&kapAcilis()?`<span> · açılış ${kapAcilis()}</span>`:""}${ac?`<span> · son sipariş ${esc(SAAT.sonSiparis||"21:50")}</span>`:""}${masa?"":`<span class="q-dsk"> · Paket servis · ${esc(ts)}</span>`}`}
   const sv=$("#qsrv");if(sv){sv.hidden=masa||!!(SAAT&&!SAAT.acik);sv.querySelector("small").textContent=ts+(b?" · "+b[1].replace(/ Mh\.$/,""):"")}}
