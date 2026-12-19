@@ -992,17 +992,17 @@ document.addEventListener("click",e=>{const y=e.target.closest("[data-yasal]");i
 const TO_K="bgr-telonay";const T_={adim:"gonder",tel:"",testKod:"",hata:"",bekle:false};
 function telOnayAl(tel){try{const o=JSON.parse(localStorage.getItem(TO_K)||"null");return o&&o.tel===tel?o.token:null}catch(e){return null}}
 function tdogHTML(){const err=T_.hata?`<div class="q-serr" role="alert">${esc(T_.hata)}</div>`:"";
-  if(T_.adim==="gonder")return `<h1 class="q-b">Telefonunuzu doğrulayalım</h1><p>Kapıda ödemeli siparişlerde numaranın size ait olduğunu bir kez doğruluyoruz. <b>${telGoster(T_.tel)}</b> numarasına SMS ile 6 haneli kod göndereceğiz. Bu cihazda 30 gün tekrar sorulmaz.</p>${err}
+  if(T_.adim==="gonder")return `<h1 class="q-b">Telefonunuzu doğrulayalım</h1><p>Kapıda ödemeli siparişlerde numaranın size ait olduğunu bir kez doğruluyoruz. <b>${telGoster(T_.tel)}</b> numarasına SMS ile 4 haneli kod göndereceğiz. Bu cihazda 30 gün tekrar sorulmaz.</p>${err}
     <button class="q-btn" type="button" id="tkod" ${T_.bekle?"disabled":""}>${T_.bekle?"Gönderiliyor…":"Kod gönder"}</button><p>Üye olursanız her siparişte puan da kazanırsınız: <button class="q-lnk" type="button" data-uye>telefonla giriş yapın</button>.</p>`;
   const t=T_.testKod?`<div class="q-uy q-n">${qi("bilgi")}<div><b>Test modu</b><small>SMS gönderilmedi, kodunuz ${T_.testKod}</small></div></div>`:"";
   return `<h1 class="q-b">Kodu girin</h1><p><b>${telGoster(T_.tel)}</b> numarasına gönderdiğimiz kodu yazın.</p>${t}${err}
-    <div class="q-al"><label for="tkodi">Kod</label><input id="tkodi" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
+    <div class="q-al"><label for="tkodi">Kod (2 dakika geçerli)</label><input id="tkodi" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="••••"></div>
     <button class="q-btn" type="button" id="tdog2" ${T_.bekle?"disabled":""}>${T_.bekle?"Kontrol ediliyor…":"Doğrula ve siparişi gönder"}</button>`}
 function telDogrulaAc(tel){Object.assign(T_,{adim:"gonder",tel,testKod:"",hata:"",bekle:false});$("#tdog").innerHTML=tdogHTML();$("#tsheet").classList.add("open");document.body.style.overflow="hidden"}
 $("#tdog").addEventListener("click",async e=>{const yen=()=>{$("#tdog").innerHTML=tdogHTML()};
   if(e.target.id==="tkod"){T_.bekle=true;T_.hata="";yen();const d=await api("/tel/kod",{tel:T_.tel});T_.bekle=false;
     if(!d.ok){T_.hata=d.hata||"Kod gönderilemedi.";yen();return}T_.adim="kod";T_.testKod=d.kod||"";yen();setTimeout(()=>$("#tkodi")&&$("#tkodi").focus(),50);return}
-  if(e.target.id==="tdog2"){const kod=$("#tkodi").value.replace(/\D/g,"");if(kod.length!==6){T_.hata="6 haneli kodu yazın.";yen();return}
+  if(e.target.id==="tdog2"){const kod=$("#tkodi").value.replace(/\D/g,"");if(kod.length!==4){T_.hata="4 haneli kodu yazın.";yen();return}
     T_.bekle=true;T_.hata="";yen();const d=await api("/tel/dogrula",{tel:T_.tel,kod});T_.bekle=false;
     if(!d.ok){T_.hata=d.hata||"Doğrulanamadı.";yen();return}
     try{localStorage.setItem(TO_K,JSON.stringify({tel:T_.tel,token:d.telOnay}))}catch(x){}
@@ -1174,7 +1174,7 @@ function uyeHTML(){uyeSonCiz();{const us=$("#usheet");if(us)us.classList.toggle(
     <div class="q-yap"><button class="q-btn" type="button" id="ukod" ${U_.bekle?"disabled":""}>${U_.bekle?"Bekleyin…":smsYok()?"Devam et":"Kod gönder"}</button></div>`;
   let dk="";try{dk=localStorage.getItem(DAVK)||""}catch(e){}
   return `${bas}<div class="q-al"><label>Cep telefonu <button class="q-lnk" type="button" id="udeg" style="float:right;font-size:13px">Değiştir</button></label><input value="${telGoster(U_.tel)}" readonly tabindex="-1" style="background:var(--q-fill)"></div>
-    ${U_.kodsuz?"":`${U_.testKod?`<div class="q-uy q-n" style="margin:12px 0 0">${qi("bilgi")}<div><b>Test modu: SMS gönderilmedi</b><small>Kodunuz ${U_.testKod}</small></div></div>`:""}${al("ukodi","Telefonunuza gelen 6 haneli kod",'inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"')}`}
+    ${U_.kodsuz?"":`${U_.testKod?`<div class="q-uy q-n" style="margin:12px 0 0">${qi("bilgi")}<div><b>Test modu: SMS gönderilmedi</b><small>Kodunuz ${U_.testKod}</small></div></div>`:""}${al("ukodi","Telefonunuza gelen 4 haneli kod (2 dakika geçerli)",'inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="••••"')}`}
     ${U_.yeni?`${al("uad","Adınız soyadınız",`autocomplete="name" value="${esc($("#ad").value||"")}"`)}${al("udavet","Davet kodu",`autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="Varsa arkadaşınızın kodu" value="${esc(dk)}"`)}
     <label class="q-soz"><input type="checkbox" id="ukvkk"><span class="q-ck">${qi("ok")}</span><span><button class="q-lnk" type="button" id="ukvkka">Aydınlatma metnini</button> okudum, üye olmak istiyorum.</span></label>
     <label class="q-soz"><input type="checkbox" id="upaz"><span class="q-ck">${qi("ok")}</span><span>Kampanya ve fırsatlardan SMS ile haberdar olmak istiyorum (isteğe bağlı).</span></label>`:""}${err}
@@ -1358,7 +1358,7 @@ $("#uye").addEventListener("click",async e=>{const id=e.target.id;const yenile=(
     if(d.kodsuz&&!d.yeni){U_.tel=tel;U_.kodsuz=true;U_.yeni=false;await kodsuzGiris({tel,cihaz:CIHAZ},yenile);return}
     Object.assign(U_,{adim:"kod",tel,yeni:!!d.yeni,kodsuz:!!d.kodsuz,testKod:d.kod||""});yenile();setTimeout(()=>$("#ukodi")&&$("#ukodi").focus(),50);return}
   if(id==="udog"){const kod=U_.kodsuz?"":$("#ukodi").value.replace(/\D/g,"");const body=U_.kodsuz?{tel:U_.tel,cihaz:CIHAZ}:{tel:U_.tel,kod};
-    if(!U_.kodsuz&&kod.length!==6){U_.hata="6 haneli kodu yazın.";yenile();return}
+    if(!U_.kodsuz&&kod.length!==4){U_.hata="4 haneli kodu yazın.";yenile();return}
     if(U_.yeni){body.ad=$("#uad").value.trim();body.kvkk=$("#ukvkk").checked;body.pazarlama=$("#upaz").checked;
       if(!body.ad){U_.hata="Adınızı yazın.";yenile();return}if(!body.kvkk){U_.hata="Üye olmak için aydınlatma metnini onaylayın.";yenile();return}}
     if(U_.kodsuz){await kodsuzGiris(body,yenile);return}
