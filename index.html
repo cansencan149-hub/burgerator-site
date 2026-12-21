@@ -326,6 +326,19 @@ body.q-tam .q-alt{display:none!important}
 #mhfix:has(.q-ygk)~*,.q-sgv:has(.q-ygk) #adrkay{display:none!important}
 .q-sgv:has(.q-ygk) .q-sbtn,body:has(#mhfix .q-ygk) [data-coileri="adres"]{background:#e9e9e9!important;color:#a3a3a3!important;box-shadow:none!important;pointer-events:none}
 .q-ygk .q-yga svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/*AY1221: yoğunlukta uzak mahalle ileri saate alınır*/
+.q-ygl{border-radius:10px;box-shadow:inset 0 0 0 1px #e4e4e4;padding:14px 14px 14px 18px;position:relative;overflow:hidden;margin:2px 0 10px;background:#fff}
+.q-ygl:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#b45f06}
+.q-ygl>b{display:flex;align-items:center;gap:8px;color:#b45f06;font-size:15px;font-weight:600}
+.q-ygl>b i{width:8px;height:8px;border-radius:50%;background:#b45f06;flex:none}
+.q-ygl p{margin:6px 0 12px;color:var(--q-ink2);font-size:14px;line-height:1.4}.q-ygl p b{color:var(--q-ink);font-weight:600}
+.q-ygl .q-yga{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--q-ink3);font-size:15px;font-weight:600;color:var(--q-ink);text-decoration:none;background:#fff}
+.q-ygl .q-yga svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.q-ygs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+.q-ygs button{height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--q-ink3);display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--q-ink);background:#fff;font-variant-numeric:tabular-nums}
+.q-ygs button.on{background:var(--q-ink);color:#fff;box-shadow:none}
+#zaman .q-ygs{margin:0 0 12px}
+#qaddr:has(#ygil .q-ygl) #khint,#qaddr:has(#ygil .q-ygl) #lock{display:none}
 .q-hint{font-size:13px;color:var(--q-ink2);margin:0 0 8px} .q-hint:empty{display:none} .q-hint.ok{color:var(--q-green)}
 .q-mhfix button{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--q-ink3);font-size:15px;font-weight:600;margin:0 0 10px}
 .q-cps{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
@@ -570,7 +583,7 @@ if(document.readyState==="complete")al();else addEventListener("load",al)})();</
 <div id="lock"></div>
 <div class="q-al"><select id="mh" hidden aria-label="Mahalle"></select></div>
 <div id="mapbox" hidden><div class="q-hrt"><div id="gmap"></div><div class="q-cap">Haritayı kaydırıp pini kapınıza getirin</div><span class="q-pin"><svg viewBox="0 0 34 46" aria-hidden="true"><path style="fill:#101010;stroke:#fff;stroke-width:1.5" d="M17 1C8.2 1 1 8 1 16.6 1 28 17 45 17 45s16-17 16-28.400C33 8 25.800 1 17 1z"/><circle style="fill:#fff;stroke:none" cx="17" cy="16.500" r="6.500"/><circle style="fill:#101010;stroke:none" cx="17" cy="16.500" r="2.800"/></svg></span></div></div>
-<div class="q-hint" id="khint"></div><div class="q-mhfix" id="mhfix" hidden></div>
+<div class="q-hint" id="khint"></div><div class="q-mhfix" id="mhfix" hidden></div><div id="ygil" hidden></div>
 <div class="q-iki">
 <div class="q-al"><label for="bina">Bina no</label><input id="bina" inputmode="numeric" required></div>
 <div class="q-al"><label for="daire">Daire / kat</label><input id="daire" required placeholder="Örn. 3, 2. kat"></div>
@@ -875,7 +888,7 @@ function kbAc(i){if(String(kbSon)===String(i))return;kbSon=i;const d=$("#kbm");i
   d.hidden=false;document.body.style.overflow="hidden"}
 function kbKapat(){$("#kbm").hidden=true;if(!document.querySelector(".sheet.open,.qsheet.open"))document.body.style.overflow=""}
 document.addEventListener("click",e=>{const k=e.target.closest("#kbm [data-kb]");if(k||e.target.id==="kbm")kbKapat();if(k&&k.dataset.kb==="baska")setTimeout(()=>{const i=$("#sokak");if(i){i.focus();i.select()}},60)});
-function bKapali(i){return i!==""&&i!=null&&!!BOLGE[+i]&&!!BOLGE[+i][4]}function bKapaliMsj(i){if(ygKapali(i)){const a=ygAcilis();return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi’ne şu an yoğunluk nedeniyle teslimat yapamıyoruz.${a?" Yaklaşık "+a+"’"+ygEk(a)+" yeniden açılır.":""}`}return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi şu an teslimat bölgemizin dışında. Lütfen başka bir adres seçin.`}
+function bKapali(i){return i!==""&&i!=null&&!!BOLGE[+i]&&!!BOLGE[+i][4]&&!ygIleri(i)/*AY1221*/}function bKapaliMsj(i){if(ygKapali(i)){const a=ygAcilis();return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi’ne şu an yoğunluk nedeniyle teslimat yapamıyoruz.${a?" Yaklaşık "+a+"’"+ygEk(a)+" yeniden açılır.":""}`}return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi şu an teslimat bölgemizin dışında. Lütfen başka bir adres seçin.`}
 function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML="";
   if(!KONUM){h.textContent="";return}
   const m=MHUYUM,km=uzak(KONUM);
@@ -886,7 +899,7 @@ function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML
   h.style.color="";
   if(m.idx<0){h.className="q-hint";h.style.color="var(--q-red)";h.textContent=`Bu adres (${ad}${m.ilce?", "+m.ilce:""}) paket servis bölgemizde değil. Sipariş için 0212 555 05 15'i arayabilirsiniz.`;
     if(st.mh!==""||MHSEC){st.mh="";MHMAN=null;MHOTO=false;MHSEC=false;save();render()}return}
-  if(bKapali(m.idx)){if(ygKapali(m.idx)){h.textContent="";f.hidden=false;f.innerHTML=ygKart(m.idx)}else{h.className="q-hint";h.style.color="var(--q-red)";h.textContent=bKapaliMsj(m.idx);kbAc(m.idx)}
+  if(bKapali(m.idx)){if(ygKapali(m.idx)){h.textContent="";f.hidden=false;f.innerHTML=ygKart(m.idx);HUNI("yg-kapali",BOLGE[m.idx][1])/*AY1221*/}else{h.className="q-hint";h.style.color="var(--q-red)";h.textContent=bKapaliMsj(m.idx);kbAc(m.idx)}
     if(st.mh!==""){st.mh="";MHMAN=null;MHOTO=false;save();render()}return}
   if(String(m.idx)!==String(st.mh)){
     if(MHMAN&&String(MHMAN)===String(st.mh)){h.className="q-hint";h.textContent=`Pin ${ad} Mahallesi'nde, siz ${BOLGE[+st.mh][1].replace(/ Mh\.$/,"")} seçtiniz.`;
@@ -940,11 +953,11 @@ addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#mcart").onclick=()=>{$("#csheet").classList.add("open");document.body.style.overflow="hidden";tbCiz()};
 
 
-function mhListe(){$("#mh").innerHTML='<option value="">Mahallenizi seçin</option>'+[...new Set(BOLGE.map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<optgroup label="${il}">${BOLGE.map((b,i)=>[b,i]).filter(([b])=>b[0]===il).sort((x,y)=>x[0][1].localeCompare(y[0][1],"tr")).map(([b,i])=>`<option value="${i}"${b[4]?" disabled":""}>${b[1].replace(/ Mh\.$/,"")} · ${b[4]?(b[5]?"yoğunluk, şu an teslimat yok":"şu an servis yok"):"min. "+b[2]+" ₺"}</option>`).join("")}</optgroup>`).join("");
+function mhListe(){$("#mh").innerHTML='<option value="">Mahallenizi seçin</option>'+[...new Set(BOLGE.map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<optgroup label="${il}">${BOLGE.map((b,i)=>[b,i]).filter(([b])=>b[0]===il).sort((x,y)=>x[0][1].localeCompare(y[0][1],"tr")).map(([b,i])=>`<option value="${i}"${b[4]&&!ygIleri(i)?" disabled":""}>${b[1].replace(/ Mh\.$/,"")} · ${ygIleri(i)?"en erken "+b[7][0]+" · min. "+b[2]+" ₺":b[4]?(b[5]?"yoğunluk, şu an teslimat yok":"şu an servis yok"):"min. "+b[2]+" ₺"}</option>`).join("")}</optgroup>`).join("");
 $("#mh").value=st.mh}
 mhListe();
 // Panelden değişen min. tutar / süre / kapalı mahalleler (panel.burgerator.com.tr)
-function bolgeUygula(L){if(!Array.isArray(L))return;for(const x of L){const b=BOLGE[x.i];if(!b||b[1]!==x.mahalle)continue;b[2]=x.min;b[3]=x.sure;b[4]=!!x.kapali;b[5]=!!x.yogun;b[6]=x.normal||""/*DB1221*/}mhListe();try{render();mhKontrol()}catch(e){}}
+function bolgeUygula(L){if(!Array.isArray(L))return;for(const x of L){const b=BOLGE[x.i];if(!b||b[1]!==x.mahalle)continue;b[2]=x.min;b[3]=x.sure;b[4]=!!x.kapali;b[5]=!!x.yogun;b[6]=x.normal||""/*DB1221*/;b[7]=Array.isArray(x.ileri)?x.ileri.slice(0,4).map(String).filter(q=>/^\d\d:\d\d$/.test(q)):null/*AY1221*/}mhListe();try{render();mhKontrol()}catch(e){}}
 try{bolgeUygula(JSON.parse(localStorage.getItem("bgr-bolge")||"null"))}catch(e){}
 fetch(API+"/bolgeler").then(r=>r.json()).then(L=>{if(!Array.isArray(L))return;try{localStorage.setItem("bgr-bolge",JSON.stringify(L))}catch(e){}bolgeUygula(L)}).catch(()=>{});
 let MHMAN=null;
@@ -963,10 +976,36 @@ function ygAcilis(){const y=SAAT&&SAAT.yogun;return y&&y.acilis&&y.acilis>Date.n
 function ygKart(i){const a=ygAcilis();return `<div class="q-ygk" role="status"><b><i></i>${esc(BOLGE[+i][1].replace(/ Mh\.$/,""))} Mah. · şu an teslimat yok</b><p>Yoğunluk nedeniyle uzak mahallelere geçici olarak teslimat yapamıyoruz.${a?` Yaklaşık <b>${a}</b>’${ygEk(a)} yeniden açılır.`:" Kısa süre sonra yeniden açılır."}</p><a class="q-yga" href="tel:+902125550515"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h3l1.6 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.6v3A2 2 0 0 1 18.4 20 15 15 0 0 1 4 5.6 2 2 0 0 1 6 3.5z"/></svg>Restoranı ara</a></div>`}
 function ygCiz(){const el=$("#qyg");if(!el)return;const y=SAAT&&SAAT.acik&&SAAT.yogun,masa=st.mode==="masa";
   if(!y||masa||!(y.ek>0)){el.hidden=true;return}
-  const b=st.mh===""?null:BOLGE[+st.mh],v=b&&!b[4]&&b[6];
-  const h=`<span class="q-ygi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><b>Şu an yoğunuz</b><small>${v?`Teslimat yaklaşık <b>${esc(String(teslimSure(b)).replace("–","-"))} dk</b> sürecek. Normalde ${esc(String(b[6]))} dk.`:`Teslimat her zamankinden yaklaşık <b>${y.ek} dk</b> uzun sürecek.`}</small></div>`;
+  const b=st.mh===""?null:BOLGE[+st.mh],v=b&&!b[4]&&b[6],yi=b&&ygIleri(st.mh)/*AY1221*/;
+  const h=`<span class="q-ygi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><b>Şu an yoğunuz</b><small>${yi?`${esc(b[1].replace(/ Mh\.$/,""))} Mahallesi’ne bugün en erken <b>${esc(ygSaatler(st.mh)[0])}</b> için sipariş alıyoruz.`:v?`Teslimat yaklaşık <b>${esc(String(teslimSure(b)).replace("–","-"))} dk</b> sürecek. Normalde ${esc(String(b[6]))} dk.`:`Teslimat her zamankinden yaklaşık <b>${y.ek} dk</b> uzun sürecek.`}</small></div>`;
   if(el._h!==h){el._h=h;el.innerHTML=h}el.hidden=false}
 function ygEsitle(){const k=SAAT&&SAAT.yogun?"1":"0";if((YGK!==null&&k!==YGK)||k==="1")fetch(API+"/bolgeler").then(r=>r.json()).then(L=>{if(!Array.isArray(L))return;try{localStorage.setItem("bgr-bolge",JSON.stringify(L))}catch(e){}bolgeUygula(L)}).catch(()=>{});YGK=k}
+// AY1221 (6. fikir, Can 2026-12-21 "hepsini kur"): yoğunluk modu "ileri saate al" ile açıldıysa modun kapattığı uzak mahalle kapanmaz.
+// /bolgeler o mahalle için bugünün uygun teslim saatlerini verir (ileri:["21:15",...], en çok 4, dolan saat listede olmaz). Müşteri adres adımında
+// sarı kartı görür, saati seçer; sipariş "planlı" yolundan yürür (st.zaman="ileri", st.ileri={tarih:bugün,saat}). st.yg bu hâlin işaretidir.
+function ygSaatler(i){const b=i!==""&&i!=null?BOLGE[+i]:null;return b&&b[4]&&b[5]&&Array.isArray(b[7])?b[7]:[]}
+function ygIleri(i){return ygSaatler(i).length>0}
+function ygBugun(){return new Date(Date.now()+3*3600e3).toISOString().slice(0,10)}
+function ygGecerli(){return !!(st.yg&&st.ileri&&st.ileri.tarih===ygBugun()&&ygSaatler(st.mh).includes(st.ileri.saat))}
+function ygBtn(){return st.yg&&st.ileri&&st.ileri.saat?st.ileri.saat+" teslim için devam et":""}
+function ygCipler(i){const sec=st.ileri&&st.ileri.saat;return `<div class="q-ygs" role="radiogroup" aria-label="Teslim saati">${ygSaatler(i).map(q=>`<button type="button" role="radio" aria-checked="${q===sec}" class="${q===sec?"on":""}" data-ygs="${esc(q)}">${esc(q)}</button>`).join("")}</div>`}
+function ygIleriKart(i){return `<div class="q-ygl" role="status"><b><i></i>${esc(BOLGE[+i][1].replace(/ Mh\.$/,""))} Mah. · en erken ${esc(ygSaatler(i)[0])}</b><p>Şu an çok yoğunuz, uzak mahallelere hemen çıkamıyoruz. Siparişini şimdi ver, <b>seçtiğin saatte</b> kapında olsun.</p>${ygCipler(i)}<a class="q-yga" href="tel:+902125550515"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h3l1.6 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.6v3A2 2 0 0 1 18.4 20 15 15 0 0 1 4 5.6 2 2 0 0 1 6 3.5z"/></svg>Restoranı ara</a></div>`}
+function ygDugme(){try{const sb=document.querySelector('#form .q-stp[data-s="adres"] .q-sbtn');if(!sb||sb.disabled)return;const t=ygBtn()||(ADRSEC&&UYE?"Bu adrese gönder":"Adresimi kaydet");if(sb.textContent!==t)sb.textContent=t}catch(e){}}
+// Her çizimde (render başında) çağrılır: seçili mahalle ileri saate alınmışsa hâli kurar, kartı çizer; değilse hâli geri alır.
+function ygAdres(){const el=$("#ygil"),on=st.mode==="paket"&&ygIleri(st.mh);
+  if(!on){if(st.yg){st.yg=0;st.ygM="";st.zaman="";st.ileri=null; // mod bitti ya da başka mahalle: sipariş yeniden "en kısa sürede"; zaman adımı yeniden onaylatılır
+      try{ADIM.ygG=false;ADIM.ok.delete("zaman");if(st.mh==="")ADIM.ok.delete("adres");const k=st.mh===""?"adres":"zaman";if(ADIM.on&&ADIM.on!=="adres"&&ADIM.on!==k)adimAc(k,false)}catch(e){}ygDugme()}
+    if(el&&el._h){el._h="";el.innerHTML="";el.hidden=true}return}
+  const S=ygSaatler(st.mh),yeni=!st.yg||st.ygM!==String(st.mh),eski=!yeni&&st.ileri?st.ileri.saat:"";
+  if(yeni||st.zaman!=="ileri"||!ygGecerli()){st.yg=1;st.ygM=String(st.mh);st.zaman="ileri";st.ileri={tarih:ygBugun(),saat:S[0]};
+    if(eski&&eski!==S[0])try{tost(`${eski} artık uygun değil. Teslim saatiniz bugün ${S[0]} oldu.`);if(ADIM.on)setTimeout(()=>{try{adimCiz()}catch(e){}},0)}catch(e){}}
+  if(yeni){HUNI("yg-kapali",BOLGE[+st.mh][1]); // müşteri saati görmeden ödeme adımına atlamasın: adres adımı açık gelir
+    try{ADIM.ygG=false;ADIM.ok.delete("adres");ADIM.ok.delete("zaman");if(ADIM.on&&ADIM.on!=="adres")adimAc("adres",true)}catch(e){}}
+  const h=ygIleriKart(st.mh);if(el&&el._h!==h){el._h=h;el.innerHTML=h;el.hidden=false}
+  ygDugme()}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-ygs]");if(!c)return;const q=c.dataset.ygs,k=c.closest("#zaman")?"#zaman":"#ygil";if(!ygSaatler(st.mh).includes(q))return;
+  st.yg=1;st.ygM=String(st.mh);st.zaman="ileri";st.ileri={tarih:ygBugun(),saat:q};render();try{if(ADIM.on)adimCiz()}catch(x){}
+  const n=document.querySelector(`${k} [data-ygs="${q}"]`);if(n)n.focus({preventScroll:true})});
 async function saatYukle(){try{SAAT=await fetch(API+"/saat").then(r=>r.json())}catch(e){}ygEsitle();saatCiz()}
 function saatCiz(){const k=$("#kapali");
   if(st.mode==="masa"){const kap=!!(MASA&&MASA.acik===false);k.hidden=!kap;if(kap)k.innerHTML=kapBant(MASA.mesaj||"Masadan sipariş şu an kapalı.","");st.zaman="hemen";render();altbilgiCiz();return}const kap=!!(SAAT&&!SAAT.acik);k.hidden=!kap;if(kap)k.innerHTML=kapBant(SAAT.mesaj,SAAT.ileri&&SAAT.ileri.length?"İleri bir saate sipariş verebilirsiniz.":"Menüye göz atıp sepetinizi hazırlayabilirsiniz.");
@@ -1123,7 +1162,7 @@ function sepetParca(yer){
     for(const x of [...yeter.slice(0,2),...kucuk])if(sec.length<3&&!sec.some(y=>y.kat===x.kat&&y.f===x.f))sec.push(x);
     min=`<div class="q-kt2"><div class="q-bs"><b>${tl(eksik)} daha ekleyin</b></div><small>${b?esc(b[1].replace(/ Mh\.$/,""))+" için":"Paket servis için"} en az ${esik} ₺ gerekiyor.</small><div class="q-ilr"><i style="width:${Math.min(100,sub/esik*100)}%"></i></div>${sec.map(x=>`<div class="q-op"><span class="q-ot">${esc(x.ad)}</span><span class="q-f q-tn">${tl(x.f)}</span><button type="button" class="q-ek q-st" data-hizli="${x.uid}" aria-label="${esc(x.ad)} ekle">${qi("art")}</button></div>`).join("")}</div>`}
   const tp=eksik>0?`<div class="q-tp q-tek"><div class="q-top"><span>Toplam</span><b class="q-tn">${tl(sub)}</b></div></div>`
-    :`<div class="q-tp"><div><span>Ara toplam</span><b class="q-tn">${tl(sub)}</b></div>${masa?`<div><span>Masa</span><b>${esc(masaAd())}</b></div><div><span>Hazır olma</span><b>yaklaşık 10–15 dk</b></div>`:`<div><span>Teslimat</span><b>Ücretsiz</b></div><div><span>Tahmini teslim</span><b>${b?teslimSure(b)+" dk":"15–45 dk"}</b></div>`}<div class="q-top"><span>Toplam</span><b class="q-tn">${tl(sub)}</b></div></div>`;
+    :`<div class="q-tp"><div><span>Ara toplam</span><b class="q-tn">${tl(sub)}</b></div>${masa?`<div><span>Masa</span><b>${esc(masaAd())}</b></div><div><span>Hazır olma</span><b>yaklaşık 10–15 dk</b></div>`:`<div><span>Teslimat</span><b>Ücretsiz</b></div><div><span>${st.yg&&st.ileri?"Teslim zamanı":"Tahmini teslim"}</span><b>${st.yg&&st.ileri?esc(ileriYaz(st.ileri)):b?teslimSure(b)+" dk":"15–45 dk"}</b></div>`}<div class="q-top"><span>Toplam</span><b class="q-tn">${tl(sub)}</b></div></div>`;
   const pic=`${qi("yildiz")}<div><b>Bu siparişten ${tl(sub*puanOran())} puan</b><small>${UYE?"Sipariş teslim edilince hesabınıza geçer.":"Giriş yapın, puanınız hesabınıza geçsin."}</small></div>`;
   const puan=eksik>0||bozuk?"":UYE?`<div class="q-uy q-y" style="margin-top:14px">${pic}</div>`:`<button type="button" class="q-uy q-y" style="margin-top:14px" data-uye>${pic}</button>`;
   let alt;
@@ -1132,7 +1171,7 @@ function sepetParca(yer){
   else if(eksik>0)alt=`<button type="button" class="q-btn q-pas" disabled>Minimum tutara ulaşın · ${tl(eksik)} eksik</button><button type="button" class="q-btn q-ik q-s q-mob" data-close style="margin:8px 0">Menüye dön, ürün ekle</button>`;
   else alt=(SAAT&&!SAAT.acik&&!masa?`<p class="q-kh" style="color:var(--q-ink2)">Şu an kapalıyız. İleri bir saate sipariş verebilirsiniz.</p>`:"")+(yer==="yan"?`<button type="button" class="q-btn" id="tocheck">Siparişi tamamla</button>`:`<button type="button" class="q-btn q-ar" id="tocheck"><i>Siparişi tamamla</i><span class="q-tn">${tl(sub)}</span></button>`)+(TEKRAR&&!masa?"":`<div class="q-acik">${masa?"Ödemeyi masada yaparsınız":"Kapıda nakit, kart, yemek kartı"}</div>`);
   return{govde:tekrarUst()+lines+tekrarYok()+min+tp+tekrarSon()+puan+masaCikHTML(),alt}}
-function bilgiCiz(){ygCiz();const el=$("#qdrm");if(!el)return;const b=st.mh===""?null:BOLGE[+st.mh],masa=st.mode==="masa";
+function bilgiCiz(){ygAdres();/*AY1221*/ygCiz();const el=$("#qdrm");if(!el)return;const b=st.mh===""?null:BOLGE[+st.mh],masa=st.mode==="masa";
   const ts="Ücretsiz teslimat";
   if(SAAT){const ac=masa?!(MASA&&MASA.acik===false):!!SAAT.acik;el.className="q-drm"+(ac?"":" q-kp");
     el.innerHTML=`<span class="q-dot"></span><b>${ac?"Açık":"Kapalı"}</b>${!ac&&!masa&&kapAcilis()?`<span> · açılış ${kapAcilis()}</span>`:""}${ac?`<span> · son sipariş ${esc(SAAT.sonSiparis||"21:50")}</span>`:""}${masa?"":`<span class="q-dsk"> · Paket servis · ${esc(ts)}</span>`}`}
@@ -1303,9 +1342,11 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-tekrar]");
     ip.disabled=true;api("/siparis-iptal",{k:ip.dataset.sipiptal}).then(d=>{if(!d.ok)ip.textContent=d.hata||"İptal edilemedi";sipYukle()})}});
 // İleri tarihli sipariş
 const GUN_AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-function ileriGecerli(){const g=st.ileri&&SAAT&&SAAT.ileri&&SAAT.ileri.find(x=>x.tarih===st.ileri.tarih);return !!(g&&g.saatler.includes(st.ileri.saat))}
-function ileriYaz(v){if(!v)return "";const g=SAAT&&SAAT.ileri&&SAAT.ileri.find(x=>x.tarih===v.tarih),[y,a,d]=v.tarih.split("-").map(Number);return `${g&&g.etiket!==g.gun?g.etiket+", ":""}${d} ${GUN_AY[a-1]} ${g?g.gun:""} ${v.saat}`.replace(/\s+/g," ")}
-function zamanCiz(){const el=$("#zaman");if(!el)return;if(st.mode==="masa"){st.zaman="hemen";el.innerHTML="";return}const L=(SAAT&&SAAT.ileri)||[],acik=!SAAT||SAAT.acik,b=st.mh!==""?BOLGE[+st.mh]:null;
+function ileriGecerli(){if(st.yg)return ygGecerli();/*AY1221*/const g=st.ileri&&SAAT&&SAAT.ileri&&SAAT.ileri.find(x=>x.tarih===st.ileri.tarih);return !!(g&&g.saatler.includes(st.ileri.saat))}
+function ileriYaz(v){if(!v)return "";if(st.yg&&v.tarih===ygBugun())return "Bugün "+v.saat;/*AY1221*/const g=SAAT&&SAAT.ileri&&SAAT.ileri.find(x=>x.tarih===v.tarih),[y,a,d]=v.tarih.split("-").map(Number);return `${g&&g.etiket!==g.gun?g.etiket+", ":""}${d} ${GUN_AY[a-1]} ${g?g.gun:""} ${v.saat}`.replace(/\s+/g," ")}
+function zamanCiz(){const el=$("#zaman");if(!el)return;if(st.mode==="masa"){st.zaman="hemen";el.innerHTML="";return}
+  if(st.yg&&ygIleri(st.mh)){el.innerHTML=`<div class="q-sc on" style="cursor:default"><span class="q-rd on"></span><div>Bugün ${esc(st.ileri&&st.ileri.saat||"")}<small>Şu an çok yoğunuz, ${esc(BOLGE[+st.mh][1].replace(/ Mh\.$/,""))} Mahallesi’ne hemen çıkamıyoruz</small></div></div>${ygCipler(st.mh)}<p class="q-hint">Siparişiniz seçtiğiniz saatte kapınızda olacak şekilde hazırlanır. Restorana iletilene kadar Siparişlerim'den iptal edebilirsiniz.</p>`;return}/*AY1221*/
+  const L=(SAAT&&SAAT.ileri)||[],acik=!SAAT||SAAT.acik,b=st.mh!==""?BOLGE[+st.mh]:null;
   if(!L.length)st.zaman="hemen";else{if(!st.zaman)st.zaman=acik?"hemen":"ileri";if(!acik)st.zaman="ileri"}
   const g=st.ileri&&L.find(x=>x.tarih===st.ileri.tarih)||null,hm=st.zaman==="hemen",il=st.zaman==="ileri";
   el.innerHTML=`<label class="q-sc${hm?" on":""}${acik?"":" q-kapali"}"><input type="radio" name="zmn" value="hemen"${hm?" checked":""}${acik?"":" disabled"}><span class="q-rd"></span><div>En kısa sürede<small>${acik?"Siparişiniz hemen hazırlanır":"Şu an kapalıyız"}</small></div><span class="q-sag">${acik?(b?teslimSure(b)+" dk":"15–45 dk"):""}</span></label>
@@ -1516,13 +1557,14 @@ function adimOzet(k){
 function adimCiz(){const A=adimlar();ADIM.ok.forEach(k=>HUNI("a-"+k));
   A.forEach((x,i)=>{const k=x.dataset.s,on=ADIM.on===k,ok=ADIM.ok.has(k)&&!on;x.classList.toggle("on",on);x.classList.toggle("ok",ok);x.classList.toggle("bk",!on&&!ok);
     x.querySelector(".q-no").innerHTML=ok?qi("ok"):String(i+1);x.querySelector(".q-ssum").textContent=ok?adimOzet(k):k==="puan"&&!on&&i>0&&ADIM.on===A[i-1].dataset.s?`Bu siparişten ${tl(totals().sub*puanOran())} puan`:"";
-    const b=x.querySelector(".q-sbtn");if(b&&k==="adres")b.textContent=ADRSEC&&UYE?"Bu adrese gönder":"Adresimi kaydet"});
+    const b=x.querySelector(".q-sbtn");if(b&&k==="adres")b.textContent=ygBtn()||(ADRSEC&&UYE?"Bu adrese gönder":"Adresimi kaydet")/*AY1221*/});
   $("#stepbar").innerHTML=A.map(x=>{const k=x.dataset.s;return `<span class="${ADIM.on===k?"on":ADIM.ok.has(k)?"ok":""}">${esc(x.dataset.k)}</span>`}).join("");if(ADIM.on==="zaman")zamanCiz();coAltCiz()}
 function adimAc(k,kaydir){ADIM.on=k;adimCiz();const x=document.querySelector(`#form .q-stp[data-s="${k}"]`);
   if(x){const e=x.querySelector(".q-serr");if(e)e.textContent="";if(kaydir)setTimeout(()=>adimKaydir(x),30)}}
 function adimBasla(){const A=adimlar();ADIM.ok=new Set([...ADIM.ok].filter(k=>A.some(x=>x.dataset.s===k)));
   // Tekrar gelen müşteri: adres ve iletişim zaten doluysa adımları atla, özet + ödeme açık gelsin
   if(!ADIM.ok.size&&!ADIM.ilk){ADIM.ilk=true;const D=A.filter(x=>x.dataset.s!=="odeme");if(D.length&&!adimHata(D[0].dataset.s))D.forEach(x=>{if(!adimHata(x.dataset.s))ADIM.ok.add(x.dataset.s)})}
+  if(st.yg&&!ADIM.ygG){ADIM.ok.delete("adres");ADIM.ok.delete("zaman")}/*AY1221*/
   const ilk=A.find(x=>!ADIM.ok.has(x.dataset.s)||adimHata(x.dataset.s));if(ilk)ADIM.ok.delete(ilk.dataset.s);adimAc((ilk||A[A.length-1]).dataset.s,false)}
 function alanHata(x,h){x.querySelectorAll(".hata").forEach(a=>a.classList.remove("hata"));const e=x.querySelector(".q-serr");e.textContent=h?h[0]:"";
   if(h&&h[1]){const f=$(h[1]);if(f){const a=f.closest(".q-al");if(a)a.classList.add("hata");f.focus({preventScroll:true})}}}
@@ -1535,7 +1577,7 @@ async function adimIleri(x){const k=x.dataset.s,h=adimHata(k);alanHata(x,h);if(h
         btn.disabled=false;ADRK.kaydet=true}}
     else if(ADRK.unut){ADRK.hatirla=false;try{YEREL_ADR=null;localStorage.removeItem(YEREL)}catch(e){}}
     else{ADRK.hatirla=true;try{YEREL_ADR={...a,ad:$("#ad").value.trim(),tel:telNo()};localStorage.setItem(YEREL,JSON.stringify(YEREL_ADR))}catch(e){}}}
-  ADIM.ok.add(k);const A=adimlar(),i=A.indexOf(x),n=A.slice(i+1).find(y=>!ADIM.ok.has(y.dataset.s))||A[i+1];
+  ADIM.ok.add(k);if(k==="adres"&&st.yg){ADIM.ygG=true;ADIM.ok.add("zaman")}/*AY1221*/const A=adimlar(),i=A.indexOf(x),n=A.slice(i+1).find(y=>!ADIM.ok.has(y.dataset.s))||A[i+1];
   if(n)adimAc(n.dataset.s,true);else{ADIM.on=null;adimCiz();const c=$("#cart2");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})}}
 $("#form").addEventListener("click",e=>{const b=e.target.closest(".q-sbtn[data-ileri]");if(b){e.preventDefault();adimIleri(b.closest(".q-stp"));return}
   const d=e.target.closest(".q-stp .q-sbs");if(d){const x=d.closest(".q-stp");if(ADIM.ok.has(x.dataset.s)&&ADIM.on!==x.dataset.s)adimAc(x.dataset.s,true)}});
@@ -1670,13 +1712,16 @@ async function send(){
     if(!d.ok&&/başka bilgilere ait/.test(d.hata||""))istekSil();
     if(!d.ok&&d.fiyatDegisti){yukle().catch(()=>{});$("#ferr").textContent="Fiyatlar güncellendi"+(d.toplam!=null?"; yeni toplam "+tl(d.toplam):"")+". Sepetinizi kontrol edip yeniden onaylayın.";return}
     if(!d.ok&&d.telDogrula&&!UYE){try{localStorage.removeItem(TO_K)}catch(x){}gonderiliyor=false;render();telDogrulaAc(tel);return}
+    if(!d.ok&&Array.isArray(d.ygSaat)&&BOLGE[body.bolge]){const eski=st.yg&&body.ileri?body.ileri.saat:"",S=d.ygSaat.map(String),bb=BOLGE[body.bolge];bb[4]=true;bb[5]=true;bb[7]=S.length?S:null; /*AY1221*/
+      if(S.length){st.yg=1;st.ygM=String(body.bolge);st.zaman="ileri";st.ileri={tarih:ygBugun(),saat:S[0]};HUNI("yg-kapali",bb[1]);HUNI("eksik","Yoğunluk: teslim saati değişti");saatYukle();
+        $("#ferr").textContent=(eski&&eski!==S[0]?eski+" artık uygun değil. ":"Şu an çok yoğunuz, "+bb[1].replace(/ Mh\.$/,"")+" Mahallesi’ne hemen çıkamıyoruz. ")+"Teslim saatiniz bugün "+S[0]+" oldu. Uygunsa Siparişi planla’ya basın.";return}}
     if(!d.ok&&(d.kapali||d.ileriHata||d.yogun)){saatYukle();masaYukle()}
     if(!d.ok&&d.masaKonum){gonderiliyor=false;render();HUNI("eksik","Masa: restoranda değil");hataEkran("uzak",d.hata);return}
     if(!d.ok&&d.masaHata){MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(x){}st.mode="paket";masaCiz()}
     if(!d.ok)throw new Error(d.hata||"Sipariş iletilemedi.");
     if(UYE&&d.bakiye){UYE.puan=d.bakiye.puan;UYE.bekleyen=d.bakiye.bekleyen;uyeKaydet()}st.puan=false;uyeHepsi();
     const {sub,b}=totals();
-    if(!d.test)HUNI("tamam",d.siparisNo);$("#ono").textContent=d.siparisNo;sipEkle(d.takip);SON_TAKIP=d.siparisNo;sipYukle();sipIzle();
+    if(!d.test){HUNI("tamam",d.siparisNo);if(st.yg&&body.ileri)HUNI("yg-ileri",body.ileri.saat)/*AY1221*/}$("#ono").textContent=d.siparisNo;sipEkle(d.takip);SON_TAKIP=d.siparisNo;sipYukle();sipIzle();
     $("#dbaslik").textContent=d.ileri?"Siparişiniz planlandı":"Siparişiniz alındı";if(!masa)adsSiparis(d);if(d.davetMesaj||d.davetIndirim){try{localStorage.removeItem(DAVK)}catch(x){}}st.odul=null;if(UYE)sadakatYukle();
     $("#osum").textContent=(masa?`${tl(d.toplam??sub)} · ${masaAd()} · Siparişiniz hazırlanıp masanıza getirilecek (yaklaşık 10–15 dk) · Ödeme masada`:st.mode==="paket"?`${tl(d.toplam??sub)} · ${b[1].replace(/ Mh\.$/,"")}, ${b[0]} adresine paket servis · ${d.ileri?"Teslim: "+trTarih(d.ileri):"Tahmini teslim "+teslimSure(b)+" dk"} · Kapıda ödeme: ${odemeAd(body.odeme)}`:`${tl(d.toplam??sub)} · Gel-al, Talatpaşa Cd. 62/A · Yaklaşık 10 dakikada hazır`)+(d.puanIndirim?` · ${tl(d.puanIndirim)} puan kullanıldı`:"")+(d.kazanilacak?` · ${tl(d.kazanilacak)} puan kazandınız${d.test?"":" (teslimden sonra hesabınıza geçer)"}`:"")+(d.test?" · TEST: Adisyo'ya gönderilmedi":"");
     window.SON_TEST=d.gonderilecek||null;
