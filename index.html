@@ -308,6 +308,24 @@ body.q-tam .q-alt{display:none!important}
 .q-sat{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14.5px;color:var(--q-ink2)} .q-sat b{color:var(--q-ink);font-weight:500;text-align:right}
 .q-sat .q-yes{display:flex;gap:6px;align-items:center;color:var(--q-green);font-weight:500}
 #lock{margin:-4px 0 8px} #lock .q-lnk{font-size:13.5px}
+/* DB1221 yoğunluk modu: menüde "Şu an yoğunuz" kutusu, adres adımında geçici kapalı mahalle */
+.q-yg{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px 12px 18px;border-radius:10px;box-shadow:inset 0 0 0 1px #e4e4e4;position:relative;overflow:hidden;background:#fff}
+.q-yg[hidden]{display:none}
+.q-yg:not([hidden])+.q-srv{display:none!important}
+.q-yg:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#b45f06}
+.q-yg .q-ygi{width:36px;height:36px;border-radius:50%;background:#fbf1e4;color:#b45f06;display:grid;place-items:center;flex:none}
+.q-yg .q-ygi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.q-yg>div>b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+.q-yg small{display:block;color:var(--q-ink2);font-size:13.5px;line-height:1.35}.q-yg small b{color:var(--q-ink);font-weight:600}
+.q-ygk{border-radius:10px;box-shadow:inset 0 0 0 1px #e4e4e4;padding:14px 14px 14px 18px;position:relative;overflow:hidden;margin:2px 0 10px;background:#fff}
+.q-ygk:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#d92d20}
+.q-ygk>b{display:flex;align-items:center;gap:8px;color:#d92d20;font-size:15px;font-weight:600}
+.q-ygk>b i{width:8px;height:8px;border-radius:50%;background:#d92d20;flex:none}
+.q-ygk p{margin:6px 0 12px;color:var(--q-ink2);font-size:14px;line-height:1.4}.q-ygk p b{color:var(--q-ink);font-weight:600}
+.q-ygk .q-yga{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--q-ink3);font-size:15px;font-weight:600;color:var(--q-ink);text-decoration:none;background:#fff}
+#mhfix:has(.q-ygk)~*,.q-sgv:has(.q-ygk) #adrkay{display:none!important}
+.q-sgv:has(.q-ygk) .q-sbtn,body:has(#mhfix .q-ygk) [data-coileri="adres"]{background:#e9e9e9!important;color:#a3a3a3!important;box-shadow:none!important;pointer-events:none}
+.q-ygk .q-yga svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .q-hint{font-size:13px;color:var(--q-ink2);margin:0 0 8px} .q-hint:empty{display:none} .q-hint.ok{color:var(--q-green)}
 .q-mhfix button{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--q-ink3);font-size:15px;font-weight:600;margin:0 0 10px}
 .q-cps{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
@@ -527,6 +545,7 @@ if(document.readyState==="complete")al();else addEventListener("load",al)})();</
         <h1 class="q-b">Menü</h1>
         <div class="q-drm" id="qdrm"></div>
         <div id="tekrarBant"></div>
+        <div class="q-yg" id="qyg" role="status" hidden></div>
         <div class="q-srv" id="qsrv"><span class="q-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16.5" r="3"/><circle cx="18" cy="16.5" r="3"/><path d="M6 16.5h6l3-6h3M13 7h3l2 9.5M9 10.5h4"/></svg></span><div><b>Paket servis</b><small>Ücretsiz teslimat</small></div></div>
         <nav class="q-tabs" id="tabs" aria-label="Kategoriler"></nav>
         <div id="cats"></div>
@@ -856,7 +875,7 @@ function kbAc(i){if(String(kbSon)===String(i))return;kbSon=i;const d=$("#kbm");i
   d.hidden=false;document.body.style.overflow="hidden"}
 function kbKapat(){$("#kbm").hidden=true;if(!document.querySelector(".sheet.open,.qsheet.open"))document.body.style.overflow=""}
 document.addEventListener("click",e=>{const k=e.target.closest("#kbm [data-kb]");if(k||e.target.id==="kbm")kbKapat();if(k&&k.dataset.kb==="baska")setTimeout(()=>{const i=$("#sokak");if(i){i.focus();i.select()}},60)});
-function bKapali(i){return i!==""&&i!=null&&!!BOLGE[+i]&&!!BOLGE[+i][4]}function bKapaliMsj(i){return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi şu an teslimat bölgemizin dışında. Lütfen başka bir adres seçin.`}
+function bKapali(i){return i!==""&&i!=null&&!!BOLGE[+i]&&!!BOLGE[+i][4]}function bKapaliMsj(i){if(ygKapali(i)){const a=ygAcilis();return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi’ne şu an yoğunluk nedeniyle teslimat yapamıyoruz.${a?" Yaklaşık "+a+"’"+ygEk(a)+" yeniden açılır.":""}`}return `${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi şu an teslimat bölgemizin dışında. Lütfen başka bir adres seçin.`}
 function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML="";
   if(!KONUM){h.textContent="";return}
   const m=MHUYUM,km=uzak(KONUM);
@@ -867,7 +886,7 @@ function mhKontrol(){const f=$("#mhfix"),h=$("#khint");f.hidden=true;f.innerHTML
   h.style.color="";
   if(m.idx<0){h.className="q-hint";h.style.color="var(--q-red)";h.textContent=`Bu adres (${ad}${m.ilce?", "+m.ilce:""}) paket servis bölgemizde değil. Sipariş için 0212 555 05 15'i arayabilirsiniz.`;
     if(st.mh!==""||MHSEC){st.mh="";MHMAN=null;MHOTO=false;MHSEC=false;save();render()}return}
-  if(bKapali(m.idx)){h.className="q-hint";h.style.color="var(--q-red)";h.textContent=bKapaliMsj(m.idx);kbAc(m.idx);
+  if(bKapali(m.idx)){if(ygKapali(m.idx)){h.textContent="";f.hidden=false;f.innerHTML=ygKart(m.idx)}else{h.className="q-hint";h.style.color="var(--q-red)";h.textContent=bKapaliMsj(m.idx);kbAc(m.idx)}
     if(st.mh!==""){st.mh="";MHMAN=null;MHOTO=false;save();render()}return}
   if(String(m.idx)!==String(st.mh)){
     if(MHMAN&&String(MHMAN)===String(st.mh)){h.className="q-hint";h.textContent=`Pin ${ad} Mahallesi'nde, siz ${BOLGE[+st.mh][1].replace(/ Mh\.$/,"")} seçtiniz.`;
@@ -921,11 +940,11 @@ addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#mcart").onclick=()=>{$("#csheet").classList.add("open");document.body.style.overflow="hidden";tbCiz()};
 
 
-function mhListe(){$("#mh").innerHTML='<option value="">Mahallenizi seçin</option>'+[...new Set(BOLGE.map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<optgroup label="${il}">${BOLGE.map((b,i)=>[b,i]).filter(([b])=>b[0]===il).sort((x,y)=>x[0][1].localeCompare(y[0][1],"tr")).map(([b,i])=>`<option value="${i}"${b[4]?" disabled":""}>${b[1].replace(/ Mh\.$/,"")} · ${b[4]?"şu an servis yok":"min. "+b[2]+" ₺"}</option>`).join("")}</optgroup>`).join("");
+function mhListe(){$("#mh").innerHTML='<option value="">Mahallenizi seçin</option>'+[...new Set(BOLGE.map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<optgroup label="${il}">${BOLGE.map((b,i)=>[b,i]).filter(([b])=>b[0]===il).sort((x,y)=>x[0][1].localeCompare(y[0][1],"tr")).map(([b,i])=>`<option value="${i}"${b[4]?" disabled":""}>${b[1].replace(/ Mh\.$/,"")} · ${b[4]?(b[5]?"yoğunluk, şu an teslimat yok":"şu an servis yok"):"min. "+b[2]+" ₺"}</option>`).join("")}</optgroup>`).join("");
 $("#mh").value=st.mh}
 mhListe();
 // Panelden değişen min. tutar / süre / kapalı mahalleler (panel.burgerator.com.tr)
-function bolgeUygula(L){if(!Array.isArray(L))return;for(const x of L){const b=BOLGE[x.i];if(!b||b[1]!==x.mahalle)continue;b[2]=x.min;b[3]=x.sure;b[4]=!!x.kapali}mhListe();try{render();mhKontrol()}catch(e){}}
+function bolgeUygula(L){if(!Array.isArray(L))return;for(const x of L){const b=BOLGE[x.i];if(!b||b[1]!==x.mahalle)continue;b[2]=x.min;b[3]=x.sure;b[4]=!!x.kapali;b[5]=!!x.yogun;b[6]=x.normal||""/*DB1221*/}mhListe();try{render();mhKontrol()}catch(e){}}
 try{bolgeUygula(JSON.parse(localStorage.getItem("bgr-bolge")||"null"))}catch(e){}
 fetch(API+"/bolgeler").then(r=>r.json()).then(L=>{if(!Array.isArray(L))return;try{localStorage.setItem("bgr-bolge",JSON.stringify(L))}catch(e){}bolgeUygula(L)}).catch(()=>{});
 let MHMAN=null;
@@ -935,7 +954,20 @@ function totals(){let sub=0,cnt=0,bozuk=0;for(const l of st.cart){const t=satir(
   const b=st.mode==="paket"&&st.mh!==""?BOLGE[+st.mh]:null;return{sub,cnt,b,bozuk,need:b?Math.max(0,b[2]-sub):0}}
 // --- Çalışma saatleri (sunucudan) ---
 let SAAT=null;
-async function saatYukle(){try{SAAT=await fetch(API+"/saat").then(r=>r.json())}catch(e){}saatCiz()}
+// DB1221 yoğunluk modu (Can 2026-12-21): panel yöneticisi açınca /saat cevabında yogun {ek, acilis} gelir, /bolgeler'de süre uzar, uzak mahalle kapalı + yogun:true olur.
+let YGK=null;
+function ygSaat(t){return new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Istanbul"})}
+function ygEk(s){ const [h, m] = String(s).split(":").map(Number), n = m || h, d = n % 10; return d ? ["", "de", "de", "te", "te", "te", "da", "de", "de", "da"][d] : ({0: "da", 10: "da", 20: "de", 30: "da", 40: "ta", 50: "de"})[n] || "de"; } /*DB1221e: saatin bulunma eki (21:30’da, 21:45’te)*/
+function ygKapali(i){return bKapali(i)&&!!BOLGE[+i][5]}
+function ygAcilis(){const y=SAAT&&SAAT.yogun;return y&&y.acilis&&y.acilis>Date.now()?ygSaat(y.acilis):""}
+function ygKart(i){const a=ygAcilis();return `<div class="q-ygk" role="status"><b><i></i>${esc(BOLGE[+i][1].replace(/ Mh\.$/,""))} Mah. · şu an teslimat yok</b><p>Yoğunluk nedeniyle uzak mahallelere geçici olarak teslimat yapamıyoruz.${a?` Yaklaşık <b>${a}</b>’${ygEk(a)} yeniden açılır.`:" Kısa süre sonra yeniden açılır."}</p><a class="q-yga" href="tel:+902125550515"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h3l1.6 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.6v3A2 2 0 0 1 18.4 20 15 15 0 0 1 4 5.6 2 2 0 0 1 6 3.5z"/></svg>Restoranı ara</a></div>`}
+function ygCiz(){const el=$("#qyg");if(!el)return;const y=SAAT&&SAAT.acik&&SAAT.yogun,masa=st.mode==="masa";
+  if(!y||masa||!(y.ek>0)){el.hidden=true;return}
+  const b=st.mh===""?null:BOLGE[+st.mh],v=b&&!b[4]&&b[6];
+  const h=`<span class="q-ygi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><b>Şu an yoğunuz</b><small>${v?`Teslimat yaklaşık <b>${esc(String(teslimSure(b)).replace("–","-"))} dk</b> sürecek. Normalde ${esc(String(b[6]))} dk.`:`Teslimat her zamankinden yaklaşık <b>${y.ek} dk</b> uzun sürecek.`}</small></div>`;
+  if(el._h!==h){el._h=h;el.innerHTML=h}el.hidden=false}
+function ygEsitle(){const k=SAAT&&SAAT.yogun?"1":"0";if((YGK!==null&&k!==YGK)||k==="1")fetch(API+"/bolgeler").then(r=>r.json()).then(L=>{if(!Array.isArray(L))return;try{localStorage.setItem("bgr-bolge",JSON.stringify(L))}catch(e){}bolgeUygula(L)}).catch(()=>{});YGK=k}
+async function saatYukle(){try{SAAT=await fetch(API+"/saat").then(r=>r.json())}catch(e){}ygEsitle();saatCiz()}
 function saatCiz(){const k=$("#kapali");
   if(st.mode==="masa"){const kap=!!(MASA&&MASA.acik===false);k.hidden=!kap;if(kap)k.innerHTML=kapBant(MASA.mesaj||"Masadan sipariş şu an kapalı.","");st.zaman="hemen";render();altbilgiCiz();return}const kap=!!(SAAT&&!SAAT.acik);k.hidden=!kap;if(kap)k.innerHTML=kapBant(SAAT.mesaj,SAAT.ileri&&SAAT.ileri.length?"İleri bir saate sipariş verebilirsiniz.":"Menüye göz atıp sepetinizi hazırlayabilirsiniz.");
   if(SAAT&&!SAAT.acik&&st.zaman!=="ileri"&&SAAT.ileri&&SAAT.ileri.length)st.zaman="ileri";
@@ -1100,7 +1132,7 @@ function sepetParca(yer){
   else if(eksik>0)alt=`<button type="button" class="q-btn q-pas" disabled>Minimum tutara ulaşın · ${tl(eksik)} eksik</button><button type="button" class="q-btn q-ik q-s q-mob" data-close style="margin:8px 0">Menüye dön, ürün ekle</button>`;
   else alt=(SAAT&&!SAAT.acik&&!masa?`<p class="q-kh" style="color:var(--q-ink2)">Şu an kapalıyız. İleri bir saate sipariş verebilirsiniz.</p>`:"")+(yer==="yan"?`<button type="button" class="q-btn" id="tocheck">Siparişi tamamla</button>`:`<button type="button" class="q-btn q-ar" id="tocheck"><i>Siparişi tamamla</i><span class="q-tn">${tl(sub)}</span></button>`)+(TEKRAR&&!masa?"":`<div class="q-acik">${masa?"Ödemeyi masada yaparsınız":"Kapıda nakit, kart, yemek kartı"}</div>`);
   return{govde:tekrarUst()+lines+tekrarYok()+min+tp+tekrarSon()+puan+masaCikHTML(),alt}}
-function bilgiCiz(){const el=$("#qdrm");if(!el)return;const b=st.mh===""?null:BOLGE[+st.mh],masa=st.mode==="masa";
+function bilgiCiz(){ygCiz();const el=$("#qdrm");if(!el)return;const b=st.mh===""?null:BOLGE[+st.mh],masa=st.mode==="masa";
   const ts="Ücretsiz teslimat";
   if(SAAT){const ac=masa?!(MASA&&MASA.acik===false):!!SAAT.acik;el.className="q-drm"+(ac?"":" q-kp");
     el.innerHTML=`<span class="q-dot"></span><b>${ac?"Açık":"Kapalı"}</b>${!ac&&!masa&&kapAcilis()?`<span> · açılış ${kapAcilis()}</span>`:""}${ac?`<span> · son sipariş ${esc(SAAT.sonSiparis||"21:50")}</span>`:""}${masa?"":`<span class="q-dsk"> · Paket servis · ${esc(ts)}</span>`}`}
@@ -1638,7 +1670,7 @@ async function send(){
     if(!d.ok&&/başka bilgilere ait/.test(d.hata||""))istekSil();
     if(!d.ok&&d.fiyatDegisti){yukle().catch(()=>{});$("#ferr").textContent="Fiyatlar güncellendi"+(d.toplam!=null?"; yeni toplam "+tl(d.toplam):"")+". Sepetinizi kontrol edip yeniden onaylayın.";return}
     if(!d.ok&&d.telDogrula&&!UYE){try{localStorage.removeItem(TO_K)}catch(x){}gonderiliyor=false;render();telDogrulaAc(tel);return}
-    if(!d.ok&&(d.kapali||d.ileriHata)){saatYukle();masaYukle()}
+    if(!d.ok&&(d.kapali||d.ileriHata||d.yogun)){saatYukle();masaYukle()}
     if(!d.ok&&d.masaKonum){gonderiliyor=false;render();HUNI("eksik","Masa: restoranda değil");hataEkran("uzak",d.hata);return}
     if(!d.ok&&d.masaHata){MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(x){}st.mode="paket";masaCiz()}
     if(!d.ok)throw new Error(d.hata||"Sipariş iletilemedi.");
