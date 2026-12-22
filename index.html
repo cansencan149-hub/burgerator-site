@@ -273,7 +273,8 @@ body.q-tam .q-alt{display:none!important}
 .q-sbs .q-dg{margin-left:auto;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .q-stp.bk .q-stt b{color:var(--q-ink3);font-weight:500}
 .q-stp:not(.ok) .q-dg,.q-stp:not(.on) .q-sgv{display:none}
-.q-stp.ok .q-sbs{cursor:pointer}
+.q-stp.ok .q-sbs,.q-stp.q-kat .q-sbs{cursor:pointer}
+.q-stp.q-kat .q-dg{display:block}.q-stp.q-kat .q-sgv>div.pk{display:none}/*OK1222*/
 .q-sgv{padding:12px 0 2px}
 .q-co .q-al{margin:0 0 10px}
 .q-al select{width:100%;height:48px;min-height:0;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px var(--q-ink3);padding:0 34px 0 13px;font:inherit;font-size:16px;color:var(--q-ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101010' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center/18px no-repeat;outline:0;-webkit-appearance:none;appearance:none}
@@ -1145,12 +1146,22 @@ const IK_YK='<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" r
 function odemeCiz(){const el=$("#odeme");if(!el)return;let son="";try{son=localStorage.getItem("bgr-pay")||""}catch(e){}
   const c0=$("input[name=pay]:checked"),sec=c0?c0.value:(YKACIK?"":(ODEMELER.some(o=>o.kod===son&&!(ODEME_VAR&&ODEME_VAR[o.kod]===false))?son:"nakit"));
   if(ODEMELER.some(o=>o.yk&&o.kod===sec))YKACIK=true;
+  if(ODKAT===null&&!c0&&son&&sec===son)ODKAT=true;if(sec&&ODEME_VAR&&ODEME_VAR[sec]===false)ODKAT=false;
   const yer=st.mode==="masa"?"Masada":"Kapıda",yokMu=o=>ODEME_VAR&&ODEME_VAR[o.kod]===false;
   const lbl=o=>{const yok=yokMu(o),on=sec===o.kod&&!yok;return `<label class="q-sc${on?" on":""}${yok?" q-kapali":""}"><input type="radio" name="pay" value="${o.kod}"${on?" checked":""}${yok?" disabled":""}><span class="q-rd"></span><span class="q-ik" aria-hidden="true">${qi(o.kod==="nakit"?"nakit":"kart")}</span>${o.ad}<span class="q-sag">${yok?"Şu an yok":yer}</span></label>`};
   const ykl=o=>{const yok=yokMu(o),on=sec===o.kod&&!yok;return `<label class="${on?"on":""}${yok?" q-kapali":""}"><input type="radio" name="pay" value="${o.kod}"${on?" checked":""}${yok?" disabled":""}><img src="${API}/logo/${o.kod}" alt="${esc(o.ad)}" loading="lazy"></label>`};
   const ykVar=ODEMELER.some(o=>o.yk&&!yokMu(o));
   el.innerHTML=`<div class="q-pay3">${ODEMELER.filter(o=>!o.yk).map(lbl).join("")}${ykVar?`<button type="button" class="q-sc${YKACIK?" on":""}" id="ykb" aria-expanded="${YKACIK}" aria-controls="yklist"><span class="q-rd${YKACIK?" on":""}"></span><span class="q-ik" aria-hidden="true">${qi("cuzdan")}</span>Yemek kartı<span class="q-sag">${yer}</span></button>`:""}</div><div class="q-ykl" id="yklist"${YKACIK?"":" hidden"}>${ODEMELER.filter(o=>o.yk).map(ykl).join("")}</div>`;
-  if(!$("input[name=pay]:checked")&&!YKACIK){const i=$("input[name=pay]:not(:disabled)");if(i)i.checked=true}scEsitle()}
+  if(!$("input[name=pay]:checked")&&!YKACIK){const i=$("input[name=pay]:not(:disabled)");if(i)i.checked=true}scEsitle();odKatCiz()}
+// OK1222: ödeme tipi seçilince liste, biten adımlar gibi tek satıra küçülür; "Değiştir" açar. Not ve sözleşme açık kalır. null: müşteri daha seçmedi (varsayılan Nakit açık durur)
+let ODKAT=null,ODDOKUN=0;
+function odKatCiz(){const x=document.querySelector('#form .q-stp[data-s="odeme"]');if(!x)return;const c=$("input[name=pay]:checked"),ac=ADIM.on==="odeme",kat=ac&&st.mode!=="masa"&&ODKAT===true&&!!c&&!c.disabled;
+  x.classList.toggle("q-kat",kat);if(!ac)return;
+  const o=c&&ODEMELER.find(y=>y.kod===c.value);x.querySelector(".q-no").innerHTML=kat?qi("ok"):String(adimlar().indexOf(x)+1);x.querySelector(".q-ssum").textContent=kat?(o.yk?"Yemek kartı · "+o.ad:o.ad+" · Kapıda"):""}
+function odKatla(v){ODKAT=v;odKatCiz()}
+$("#odeme").addEventListener("pointerdown",()=>{ODDOKUN=Date.now()});
+$("#odeme").addEventListener("click",e=>{const i=e.target;if(i.name!=="pay"||!i.checked||Date.now()-ODDOKUN>900)return; // klavyede ok tuşuyla gezerken kapanmaz; seçili tipe yeniden dokunmak da onaylar
+  try{localStorage.setItem("bgr-pay",i.value)}catch(x){}setTimeout(()=>{if(i.value===($("input[name=pay]:checked")||{}).value)odKatla(true)},180)});
 $("#odeme").addEventListener("click",e=>{if(!e.target.closest("#ykb"))return;e.preventDefault();
   if(YKACIK&&!ODEMELER.some(o=>o.yk&&o.kod===($("input[name=pay]:checked")||{}).value)){YKACIK=false;odemeCiz();return}
   YKACIK=true;const c=$("input[name=pay]:checked");if(c&&!ODEMELER.some(o=>o.yk&&o.kod===c.value))c.checked=false;odemeCiz();
@@ -1598,7 +1609,7 @@ function adimCiz(){const A=adimlar();ADIM.ok.forEach(k=>HUNI("a-"+k));
   A.forEach((x,i)=>{const k=x.dataset.s,on=ADIM.on===k,ok=ADIM.ok.has(k)&&!on;x.classList.toggle("on",on);x.classList.toggle("ok",ok);x.classList.toggle("bk",!on&&!ok);
     x.querySelector(".q-no").innerHTML=ok?qi("ok"):String(i+1);x.querySelector(".q-ssum").textContent=ok?adimOzet(k):k==="puan"&&!on&&i>0&&ADIM.on===A[i-1].dataset.s?`Bu siparişten ${tl(totals().sub*puanOran())} puan`:"";
     const b=x.querySelector(".q-sbtn");if(b&&k==="adres")b.textContent=ygBtn()||(ADRSEC&&UYE?"Bu adrese gönder":"Adresimi kaydet")/*AY1221*/});
-  $("#stepbar").innerHTML=A.map(x=>{const k=x.dataset.s;return `<span class="${ADIM.on===k?"on":ADIM.ok.has(k)?"ok":""}">${esc(x.dataset.k)}</span>`}).join("");if(ADIM.on==="zaman")zamanCiz();coAltCiz()}
+  $("#stepbar").innerHTML=A.map(x=>{const k=x.dataset.s;return `<span class="${ADIM.on===k?"on":ADIM.ok.has(k)?"ok":""}">${esc(x.dataset.k)}</span>`}).join("");if(ADIM.on==="zaman")zamanCiz();odKatCiz();coAltCiz()}
 function adimAc(k,kaydir){ADIM.on=k;adimCiz();const x=document.querySelector(`#form .q-stp[data-s="${k}"]`);
   if(x){const e=x.querySelector(".q-serr");if(e)e.textContent="";if(kaydir)setTimeout(()=>adimKaydir(x),30)}}
 function adimBasla(){const A=adimlar();ADIM.ok=new Set([...ADIM.ok].filter(k=>A.some(x=>x.dataset.s===k)));
@@ -1622,7 +1633,7 @@ async function adimIleri(x){const k=x.dataset.s,h=adimHata(k);alanHata(x,h);if(h
   ADIM.ok.add(k);if(k==="adres"&&st.yg){ADIM.ygG=true;ADIM.ok.add("zaman")}/*AY1221*/const A=adimlar(),i=A.indexOf(x),n=A.slice(i+1).find(y=>!ADIM.ok.has(y.dataset.s))||A[i+1];
   if(n)adimAc(n.dataset.s,true);else{ADIM.on=null;adimCiz();const c=$("#cart2");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})}}
 $("#form").addEventListener("click",e=>{const b=e.target.closest(".q-sbtn[data-ileri]");if(b){e.preventDefault();adimIleri(b.closest(".q-stp"));return}
-  const d=e.target.closest(".q-stp .q-sbs");if(d){const x=d.closest(".q-stp");if(ADIM.ok.has(x.dataset.s)&&ADIM.on!==x.dataset.s)adimAc(x.dataset.s,true)}});
+  const d=e.target.closest(".q-stp .q-sbs");if(d){const x=d.closest(".q-stp");if(x.classList.contains("q-kat")){odKatla(false);const c=$("input[name=pay]:checked");if(c)c.focus({preventScroll:true});return}if(ADIM.ok.has(x.dataset.s)&&ADIM.on!==x.dataset.s)adimAc(x.dataset.s,true)}});
 $("#stepbar").addEventListener("click",e=>{const li=e.target.closest("span");if(!li)return;const A=adimlar(),x=A[[...li.parentNode.children].indexOf(li)];if(x&&(ADIM.ok.has(x.dataset.s)))adimAc(x.dataset.s,true)});
 $("#form").addEventListener("input",e=>{const x=e.target.closest(".q-stp");if(x){const a=e.target.closest(".q-al");if(a)a.classList.remove("hata")}});
 function adimKontrol(){for(const x of adimlar()){const k=x.dataset.s;if(k==="odeme")continue;const h=adimHata(k);if(h||!ADIM.ok.has(k)){ADIM.ok.delete(k);adimAc(k,true);alanHata(x,h||["Bu adımı tamamlayıp devam edin.",null]);return false}}
