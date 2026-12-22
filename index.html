@@ -903,7 +903,8 @@ function mesafeM(a,b){if(!a||!b||!isFinite(a.lat)||!isFinite(b.lat))return Infin
 function kayitliAyir(p){if(!UYGADR)return false;if(UYGADR.p&&mesafeM(UYGADR.p,p)<=50)return true;
   const v=UYGADR.v;ADRALAN.forEach((x,i)=>{if($(x).value===v[i])$(x).value=""});
   UYGADR=null;OTOADR={s:"",b:""};ADRYENI=true;if(ADRSEC){ADRSEC=null;kayitliCiz()}return false}
-function adrDoldur(sk,no){const S=$("#sokak"),N=$("#bina");
+const noSade=x=>String(x||"").replace(/^\s*no\s*[:.]?\s*(?=\d)/i,""); // Google bazen "No:8" verir; adreste "No:No:8" olmasın (NO1222)
+function adrDoldur(sk,no){no=noSade(no);const S=$("#sokak"),N=$("#bina");
   if(sk&&(!S.value.trim()||S.value===OTOADR.s)){S.value=sk;OTOADR.s=sk}
   if(!N.value.trim()||N.value===OTOADR.b){N.value=no||"";OTOADR.b=no||""}}
 function mhAyarla(mah,ilce,p){const nm=nrm(mah),ni=nrm(ilce),es=b=>{const x=nrm(b[1]);return x===nm||x.startsWith(nm)||nm.startsWith(x)};
@@ -970,7 +971,7 @@ async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;kbSon=null;
   try{const pl=pr.toPlace();await pl.fetchFields({fields:["location","addressComponents"]});TOKEN=null;
     const c=pl.addressComponents||[],bul=t=>(c.find(x=>x.types.includes(t))||{}).longText||"";
     kayitliAyir(pl.location?{lat:pl.location.lat(),lng:pl.location.lng()}:null);KBAS=null;
-    $("#sokak").value=bul("route")||pr.mainText?.text||$("#sokak").value;const no=bul("street_number");if(no&&!$("#bina").value)$("#bina").value=no;
+    $("#sokak").value=bul("route")||pr.mainText?.text||$("#sokak").value;const no=noSade(bul("street_number"));if(no&&!$("#bina").value)$("#bina").value=no;
     if(pl.location){const p={lat:+pl.location.lat().toFixed(6),lng:+pl.location.lng().toFixed(6)};pinAktif=true;KONUM=p;sonPin=p.lat.toFixed(4)+","+p.lng.toFixed(4);
       const mah=bul("administrative_area_level_4")||bul("neighborhood")||bul("sublocality_level_1");
       if(mah){mhAyarla(mah,bul("administrative_area_level_2"),p);mhKontrol()}else{sonPin="";}
