@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)">
@@ -896,13 +896,20 @@ async function haritaAc(center,zoom){const g=await gLoad();if(!g)return false;$(
   else{MAP.setCenter(center);if(zoom)MAP.setZoom(zoom)}return true}
 let sonPin="",pinAktif=false,OTOADR={s:"",b:""};
 // Konumdan/pinden sokak ve bina no: yalnız kutu boşsa ya da hâlâ otomatik doldurulan değerdeyse yazılır (müşterinin yazdığı ezilmez)
+/*KZ1222*/ let UYGADR=null,KBAS=null;const ADRALAN=["#sokak","#bina","#kat","#daire","#tarif"];
+function adrDeg(){return ADRALAN.map(x=>$(x).value)}
+function mesafeM(a,b){if(!a||!b||!isFinite(a.lat)||!isFinite(b.lat))return Infinity;const r=Math.PI/180,x=(b.lng-a.lng)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return Math.sqrt(x*x+y*y)*6371000}
+// Hatırlanan/kayıtlı adres uygulandıktan sonra konum ya da pin başka bir yere (50 m'den uzağa) giderse: müşterinin dokunmadığı eski alanlar (cadde, bina, daire, kat, not) silinir, yeni yerin bilgisi yazılır. Müşterinin değiştirdiği alan korunur. Aynı yerse hiçbir şey değişmez.
+function kayitliAyir(p){if(!UYGADR)return false;if(UYGADR.p&&mesafeM(UYGADR.p,p)<=50)return true;
+  const v=UYGADR.v;ADRALAN.forEach((x,i)=>{if($(x).value===v[i])$(x).value=""});
+  UYGADR=null;OTOADR={s:"",b:""};ADRYENI=true;if(ADRSEC){ADRSEC=null;kayitliCiz()}return false}
 function adrDoldur(sk,no){const S=$("#sokak"),N=$("#bina");
   if(sk&&(!S.value.trim()||S.value===OTOADR.s)){S.value=sk;OTOADR.s=sk}
   if(!N.value.trim()||N.value===OTOADR.b){N.value=no||"";OTOADR.b=no||""}}
 function mhAyarla(mah,ilce,p){const nm=nrm(mah),ni=nrm(ilce),es=b=>{const x=nrm(b[1]);return x===nm||x.startsWith(nm)||nm.startsWith(x)};
   let idx=nm?BOLGE.findIndex(b=>nrm(b[1])===nm&&(!ni||nrm(b[0])===ni)):-1;if(idx<0&&nm)idx=BOLGE.findIndex(b=>es(b)&&(!ni||nrm(b[0])===ni));if(idx<0&&nm&&!ni)idx=BOLGE.findIndex(es);
   MHUYUM={ad:mah,ilce,idx,disari:!!ilce&&!ILCELER.includes(nrm(ilce)),km:uzak(p)}}
-async function pinOku(){if(!MAP||!GEO||!pinAktif)return;const c=MAP.getCenter(),p={lat:+c.lat().toFixed(6),lng:+c.lng().toFixed(6)};KONUM=p;
+async function pinOku(){if(!MAP||!GEO||!pinAktif)return;const c=MAP.getCenter(),p={lat:+c.lat().toFixed(6),lng:+c.lng().toFixed(6)};KONUM=p;kayitliAyir(p);
   const k=p.lat.toFixed(4)+","+p.lng.toFixed(4);if(k===sonPin){mhKontrol();return}sonPin=k;
   try{const {results}=await GEO.geocode({location:p});const ac=(results||[]).flatMap(r=>r.address_components||[]);
     const bul=t=>(ac.find(x=>x.types.includes(t))||{}).long_name||"";
@@ -959,23 +966,25 @@ $("#sokak").addEventListener("keydown",e=>{if($("#acl").hidden)return;
   else if(e.key==="Enter"&&acSel>-1){e.preventDefault();acSec(acSel)}else if(e.key==="Escape"){e.stopPropagation();acKapat()}});
 $("#sokak").addEventListener("blur",()=>setTimeout(acKapat,150));
 $("#acl").addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();acSec(+li.dataset.i)}});
-async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;kbSon=null;if(ADRSEC){ADRSEC=null;["#bina","#kat","#daire","#tarif"].forEach(x=>$(x).value="");kayitliCiz()}
+async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;kbSon=null;
   try{const pl=pr.toPlace();await pl.fetchFields({fields:["location","addressComponents"]});TOKEN=null;
     const c=pl.addressComponents||[],bul=t=>(c.find(x=>x.types.includes(t))||{}).longText||"";
+    kayitliAyir(pl.location?{lat:pl.location.lat(),lng:pl.location.lng()}:null);KBAS=null;
     $("#sokak").value=bul("route")||pr.mainText?.text||$("#sokak").value;const no=bul("street_number");if(no&&!$("#bina").value)$("#bina").value=no;
     if(pl.location){const p={lat:+pl.location.lat().toFixed(6),lng:+pl.location.lng().toFixed(6)};pinAktif=true;KONUM=p;sonPin=p.lat.toFixed(4)+","+p.lng.toFixed(4);
       const mah=bul("administrative_area_level_4")||bul("neighborhood")||bul("sublocality_level_1");
       if(mah){mhAyarla(mah,bul("administrative_area_level_2"),p);mhKontrol()}else{sonPin="";}
       await haritaAc(p,18);if(!mah)setTimeout(pinOku,600)}
     ($("#bina").value?$("#daire"):$("#bina")).focus()}catch(e){}}
-$("#konum").onclick=()=>{kbSon=null;if(ADRSEC){ADRSEC=null;["#sokak","#bina","#kat","#daire","#tarif"].forEach(x=>$(x).value="");kayitliCiz()}
+$("#konum").onclick=()=>{kbSon=null;
   const kb=$("#kbilgi");kb.hidden=true;
   if(!navigator.geolocation){kb.hidden=false;kb.textContent="Tarayıcınız konum paylaşmayı desteklemiyor. Adresinizi aşağıya yazabilirsiniz.";return}
-  $("#khint").textContent="Konum alınıyor…";
+  $("#khint").textContent="Konum alınıyor…";const bas=KBAS={v:adrDeg().join("\u0001")};
   navigator.geolocation.getCurrentPosition(async p=>{
-    const c={lat:p.coords.latitude,lng:p.coords.longitude};KONUM=c;pinAktif=true;
+    if(KBAS!==bas)return;KBAS=null;if(adrDeg().join("\u0001")!==bas.v){mhKontrol();return} // beklerken müşteri yazdı: geç gelen konum yazdığını ezmez
+    const c={lat:p.coords.latitude,lng:p.coords.longitude};if(!kayitliAyir(c))OTOADR={s:$("#sokak").value,b:$("#bina").value};KONUM=c;pinAktif=true; // müşteri konumu istedi: cadde ve bina no konumdan gelir; elle yazdığı daire/not korunur
     if(!(await haritaAc(c,18))){MHUYUM=null;mhKontrol()}else{sonPin="";setTimeout(pinOku,600)}
-  },er=>{$("#khint").textContent="";const kb=$("#kbilgi");kb.hidden=false;kb.textContent=er&&er.code===1?"Konum izni verilmedi. Sorun değil: adresinizi aşağıya yazın, ardından haritada pini kapınıza getirin.":"Konumunuz alınamadı. Adresinizi aşağıya yazabilirsiniz.";$("#sokak").focus()},{enableHighAccuracy:true,timeout:10000});
+  },er=>{if(KBAS!==bas)return;KBAS=null;$("#khint").textContent="";const kb=$("#kbilgi");kb.hidden=false;kb.textContent=er&&er.code===1?"Konum izni verilmedi. Sorun değil: adresinizi aşağıya yazın, ardından haritada pini kapınıza getirin.":"Konumunuz alınamadı. Adresinizi aşağıya yazabilirsiniz.";$("#sokak").focus()},{enableHighAccuracy:true,timeout:10000});
 };
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#mcart").onclick=()=>{$("#csheet").classList.add("open");document.body.style.overflow="hidden";tbCiz()};
@@ -1212,7 +1221,7 @@ function masaYer(v){const el=$("#masab");if(!el)return;v=v||(document.body.class
   const h=innerWidth<=980&&(v==="co"?$("#v-co .q-coh"):v==="hata"?$("#v-hata .q-hth"):null)||$("#kapali");if(h&&h.nextElementSibling!==el)h.after(el)}
 function masaCikHTML(){return st.mode==="masa"&&MASA?`<button type="button" class="q-lnk q-mcik" data-masacik>Masada değil misiniz? Paket servise geçin</button>`:""}
 document.addEventListener("click",e=>{if(!e.target.closest("[data-masacik]"))return;MASA=null;try{sessionStorage.removeItem(MASA_K)}catch(x){}st.mode="paket";sepetYukle();masaCiz();saatYukle();render()});
-function adimKaydir(x){if(innerWidth>980){x.scrollIntoView({behavior:"smooth",block:"start"});return}const f=$("#form"),bar=$("#stepbar"),ust=54+(bar&&bar.offsetParent?bar.offsetHeight:0)+6;f.style.paddingBottom="";{const r=x.getBoundingClientRect();if(scrollY<1&&r.top>=ust&&r.bottom<=innerHeight-76)return}
+function adimKaydir(x){if(innerWidth>980){x.scrollIntoView({behavior:"smooth",block:"start"});return}const f=$("#form"),bar=$("#stepbar"),ust=54+(parseFloat(getComputedStyle($(".q-hd")).paddingTop)||0)+(bar&&bar.offsetParent?bar.offsetHeight:0)+6;f.style.paddingBottom="";{const r=x.getBoundingClientRect();if(scrollY<1&&r.top>=ust&&r.bottom<=innerHeight-76)return}
   const hedef=Math.max(0,x.getBoundingClientRect().top+scrollY-ust),eksik=hedef+innerHeight-document.documentElement.scrollHeight;if(eksik>0)f.style.paddingBottom=eksik+"px";scrollTo({top:hedef,behavior:"smooth"})}
 function masaCiz(){const el=$("#masab");if(!el)return;document.body.classList.toggle("masa",st.mode==="masa");
   {const so=document.querySelector('#form .q-stp[data-s="odeme"]');if(so){const m=st.mode==="masa";so.dataset.k=m?"Onay":"Ödeme";so.querySelector(".q-stt b").textContent=m?"Sipariş notu":"Ödeme"}}
@@ -1313,7 +1322,7 @@ function uyeHepsi(){
 }
 // iOS: klavye kapanınca sayfa yukarıda kalıp alttan açılan pencere ekranın üstüne taşıyordu
 (function(){let y0=null,t=0;const vv=window.visualViewport;
-  const h=()=>document.documentElement.style.setProperty("--vvh",(vv?vv.height:innerHeight)+"px");h();if(vv)vv.addEventListener("resize",h);addEventListener("resize",h);
+  const h=()=>{const d=document.documentElement;d.style.setProperty("--vvh",(vv?vv.height:innerHeight)+"px");d.classList.toggle("q-klv",!!vv&&innerHeight-vv.height*(vv.scale||1)>120)}; /*KZ1222: klavye açıkken alt güvenli alan boşluğu eklenmez*/h();if(vv)vv.addEventListener("resize",h);addEventListener("resize",h);
   document.addEventListener("focusin",e=>{if(e.target.closest&&e.target.closest(".sheet,.qsheet")&&y0===null)y0=scrollY;clearTimeout(t)});
   document.addEventListener("focusout",e=>{if(!(e.target.closest&&e.target.closest(".sheet,.qsheet")))return;clearTimeout(t);
     t=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest(".sheet,.qsheet")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(y0!==null){if(!document.body.classList.contains("co"))scrollTo(scrollX,y0);y0=null}h()},120)})})();
@@ -1508,8 +1517,9 @@ function adresUygula(a){
   const b=BOLGE[+a.bolge];
   if(b&&isFinite(a.lat)&&isFinite(a.lng)&&a.lat!==null){const p={lat:+a.lat,lng:+a.lng};KONUM=p;pinAktif=true;sonPin=p.lat.toFixed(4)+","+p.lng.toFixed(4);MHMAN=null;
     MHUYUM={ad:b[1].replace(/ Mh\.$/,""),ilce:b[0],idx:+a.bolge,disari:false,km:uzak(p)};mhKontrol();if(GKEY)haritaAc(p,18)}
+  UYGADR={v:adrDeg(),p:(b&&isFinite(a.lat)&&isFinite(a.lng)&&a.lat!==null)?{lat:+a.lat,lng:+a.lng}:null};OTOADR={s:"",b:""};KBAS=null;
   kayitliCiz();render()}
-function yeniAdres(){ADRYENI=true;["#sokak","#bina","#kat","#daire","#tarif"].forEach(x=>$(x).value="");ADRSEC=null;KONUM=null;MHUYUM=null;sonPin="";pinAktif=false;MHMAN=null;MHOTO=false;st.mh="";
+function yeniAdres(){ADRYENI=true;UYGADR=null;KBAS=null;["#sokak","#bina","#kat","#daire","#tarif"].forEach(x=>$(x).value="");ADRSEC=null;KONUM=null;MHUYUM=null;sonPin="";pinAktif=false;MHMAN=null;MHOTO=false;st.mh="";
   save();kayitliCiz();render();mhKontrol();$("#sokak").focus()}
 function varsayilanAdres(){if(ADRYENI||st.mode!=="paket"||$("#sokak").value.trim()||$("#bina").value.trim())return;
   const L=(UYE&&UYE.adresler)||[];if(L.length)adresUygula(L[0]);else if(!UYE&&YEREL_ADR){adresUygula(YEREL_ADR);
@@ -1803,6 +1813,17 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cerez]");i
 .q-ozs{display:flex;flex-wrap:wrap;gap:4px 0;justify-content:center;font-size:13.5px;color:var(--q-ink2);padding:0 16px 8px}
 .q-ozs span+span::before{content:"·";margin:0 7px}
 @media(prefers-reduced-motion:reduce){.q-icav{transition:none}}
+@media(max-width:980px){.q-bt.q-yal.q-yal{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+.q-klv .q-bt.q-yal.q-yal{padding-bottom:12px!important}.q-klv .q-sab{padding-bottom:4px}.q-klv .q-tb{padding-bottom:8px}
+.q-hd{height:calc(54px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.q-tabs,body.co .q-adm,.q-sf.qsheet{top:calc(54px + env(safe-area-inset-top,0px))}
+body.q-tam .q-sf .qpanel,.q-sf.q-ust .qpanel{padding-top:env(safe-area-inset-top,0px)}
+body.q-tam .q-sf .q-x,.q-sf.q-ust .q-x{top:calc(10px + env(safe-area-inset-top,0px))}
+#sheet .qpanel{height:calc(min(100dvh,var(--vvh,100dvh)) - max(12px,env(safe-area-inset-top,0px)))}
+body.q-tam .q-sf .qpanel,.q-sf.q-ust .qpanel{padding-bottom:env(safe-area-inset-bottom,0px)}
+.q-klv body.q-tam .q-sf .qpanel,.q-klv .q-sf.q-ust .qpanel{padding-bottom:0}
+body,.q-alt,.q-coalt,#coalt,.qsheet{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.q-sab{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}}/*KZ1222*/
 </style>
 </body>
 </html>
