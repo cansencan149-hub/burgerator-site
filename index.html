@@ -280,6 +280,9 @@ body.q-tam .q-alt{display:none!important}
 .q-al select{width:100%;height:48px;min-height:0;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px var(--q-ink3);padding:0 34px 0 13px;font:inherit;font-size:16px;color:var(--q-ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101010' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center/18px no-repeat;outline:0;-webkit-appearance:none;appearance:none}
 .q-al select:focus{box-shadow:inset 0 0 0 2px var(--q-ink)} .q-al select:disabled{color:var(--q-ink3);background-color:var(--q-fill)}
 .q-al.hata input{box-shadow:inset 0 0 0 2px var(--q-red)}
+/*BN1225: konum gelince sıradaki kutu*/ .q-al.sira:not(.hata) input{box-shadow:inset 0 0 0 2px var(--q-ink);animation:qSira 1s ease-out 2}
+@keyframes qSira{0%{box-shadow:inset 0 0 0 2px var(--q-ink),0 0 0 0 rgba(16,16,16,.3)}100%{box-shadow:inset 0 0 0 2px var(--q-ink),0 0 0 10px rgba(16,16,16,0)}}
+@media (prefers-reduced-motion:reduce){.q-al.sira input{animation:none!important}}
 .q-al{position:relative}
 .q-iki{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .q-lb{font-size:13px;font-weight:500;margin:0 0 5px}
@@ -587,7 +590,7 @@ if(document.readyState==="complete")al();else addEventListener("load",al)})();</
 <div id="mapbox" hidden><div class="q-hrt"><div id="gmap"></div><div class="q-cap">Haritayı kaydırıp pini kapınıza getirin</div><span class="q-pin"><svg viewBox="0 0 34 46" aria-hidden="true"><path style="fill:#101010;stroke:#fff;stroke-width:1.5" d="M17 1C8.2 1 1 8 1 16.6 1 28 17 45 17 45s16-17 16-28.400C33 8 25.800 1 17 1z"/><circle style="fill:#fff;stroke:none" cx="17" cy="16.500" r="6.500"/><circle style="fill:#101010;stroke:none" cx="17" cy="16.500" r="2.800"/></svg></span></div></div>
 <div class="q-hint" id="khint"></div><div class="q-mhfix" id="mhfix" hidden></div><div id="ygil" hidden></div>
 <div class="q-iki">
-<div class="q-al"><label for="bina">Bina no</label><input id="bina" inputmode="numeric" required></div>
+<div class="q-al"><label for="bina">Bina no</label><input id="bina" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" enterkeyhint="next" required></div>
 <div class="q-al"><label for="daire">Daire / kat</label><input id="daire" required placeholder="Örn. 3, 2. kat"></div>
 <input id="kat" type="hidden">
 </div>
@@ -921,7 +924,26 @@ async function pinOku(){if(!MAP||!GEO||!pinAktif)return;const c=MAP.getCenter(),
     const mah=bul("administrative_area_level_4")||bul("neighborhood")||bul("sublocality_level_1"),ilce=bul("administrative_area_level_2");
     mhAyarla(mah,ilce,p);adrDoldur(bul("route"),bul("street_number"));
   }catch(e){MHUYUM=null}
-  mhKontrol()}
+  mhKontrol();if(BINAGIT){BINAGIT=false;binaGit()}}
+/*BN1225 (Can 2026-12-25): konum gelince müşteri bina no'ya gelir (konum binaları karıştırır, bakıp onaylasın); bina no'da tik/enter boş daireye geçirir*/
+let BINAGIT=false,SONDOK=0;const dokunmatik=()=>matchMedia("(pointer:coarse)").matches;
+function siraSil(){const a=$("#bina").closest(".q-al");a.classList.remove("sira");return a}
+function daireBos(){const D=$("#daire");return !D.value.trim()&&D.offsetParent!==null}
+function binaTus(){$("#bina").enterKeyHint=$("#daire").value.trim()?"done":"next"}
+function binaGit(){const N=$("#bina"),a=document.activeElement;
+  if(N.offsetParent===null||!$("#sokak").value.trim()||pinEngel())return; // adres bulunamadı ya da bölge dışı: önce o çözülür
+  if(a&&a!==N&&a.closest("#qaddr")&&a.matches("input,select"))return; // müşteri o sırada başka kutuya yazıyor
+  const al=siraSil();void al.offsetWidth;binaTus();
+  if(a!==N){if(dokunmatik())al.classList.add("sira");else N.focus({preventScroll:true})} // telefonda odak verilmez: klavye kendiliğinden açılmasın
+  setTimeout(()=>al.parentElement.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}),60)}
+["pointerdown","pointerup","touchend","click"].forEach(t=>document.addEventListener(t,()=>{SONDOK=Date.now()},{capture:true,passive:true}));
+$("#form").addEventListener("focusin",e=>{if(e.target.matches("input,select"))siraSil();if(e.target.id==="bina")binaTus()});
+$("#form").addEventListener("click",e=>{if(e.target.closest("[data-adr],.q-sbtn"))siraSil()});
+$("#daire").addEventListener("input",binaTus);
+$("#bina").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return;e.preventDefault();if(!e.target.value.trim())return;if(daireBos())$("#daire").focus();else e.target.blur()});
+// iPhone klavyesinin üstündeki tik sayfaya tuş olayı vermez, yalnız odağı bırakır: sayfaya dokunulmadan ve başka kutuya geçilmeden bırakılan odak "tik" sayılır
+$("#bina").addEventListener("focusout",e=>{const N=e.target,v=noSade(N.value);if(v!==N.value)N.value=v; // elle "No:5" yazılırsa adres "No:No:5" olmasın
+  if(e.relatedTarget||!dokunmatik()||Date.now()-SONDOK<700||document.activeElement===N||!N.value.trim()||!daireBos())return;$("#daire").focus()});
 let kbSon=null;
 function kbAc(i){if(String(kbSon)===String(i))return;kbSon=i;const d=$("#kbm");if(!d)return;
   $("#kbt").textContent=`${BOLGE[+i][1].replace(/ Mh\.$/,"")} Mahallesi şu an teslimat bölgemizin dışında. Restoranımıza gelmek isterseniz yol tarifi alabilirsiniz.`;
@@ -981,14 +1003,14 @@ async function acSec(i){const pr=acList[i];acKapat();if(!pr)return;kbSon=null;
       if(mah){mhAyarla(mah,bul("administrative_area_level_2"),p);mhKontrol()}else{sonPin="";}
       await haritaAc(p,18);if(!mah)setTimeout(pinOku,600)}
     ($("#bina").value?$("#daire"):$("#bina")).focus()}catch(e){}}
-$("#konum").onclick=()=>{kbSon=null;
+$("#konum").onclick=()=>{kbSon=null;BINAGIT=false;siraSil();
   const kb=$("#kbilgi");kb.hidden=true;
   if(!navigator.geolocation){kb.hidden=false;kb.textContent="Tarayıcınız konum paylaşmayı desteklemiyor. Adresinizi aşağıya yazabilirsiniz.";return}
   $("#khint").textContent="Konum alınıyor…";const bas=KBAS={v:adrDeg().join("\u0001")};
   navigator.geolocation.getCurrentPosition(async p=>{
     if(KBAS!==bas)return;KBAS=null;if(adrDeg().join("\u0001")!==bas.v){mhKontrol();return} // beklerken müşteri yazdı: geç gelen konum yazdığını ezmez
     const c={lat:p.coords.latitude,lng:p.coords.longitude};if(!kayitliAyir(c))OTOADR={s:$("#sokak").value,b:$("#bina").value};KONUM=c;pinAktif=true; // müşteri konumu istedi: cadde ve bina no konumdan gelir; elle yazdığı daire/not korunur
-    if(!(await haritaAc(c,18))){MHUYUM=null;mhKontrol()}else{sonPin="";setTimeout(pinOku,600)}
+    if(!(await haritaAc(c,18))){MHUYUM=null;mhKontrol()}else{sonPin="";BINAGIT=true;setTimeout(pinOku,600)}
   },er=>{if(KBAS!==bas)return;KBAS=null;$("#khint").textContent="";const kb=$("#kbilgi");kb.hidden=false;kb.textContent=er&&er.code===1?"Konum izni verilmedi. Sorun değil: adresinizi aşağıya yazın, ardından haritada pini kapınıza getirin.":"Konumunuz alınamadı. Adresinizi aşağıya yazabilirsiniz.";$("#sokak").focus()},{enableHighAccuracy:true,timeout:10000});
 };
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
