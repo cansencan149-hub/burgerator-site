@@ -1512,7 +1512,7 @@ document.addEventListener("keydown",e=>{const f=e.target.closest&&e.target.close
 // Tekrar sipariş (Square maketi 17): sepet dolar, sepet açılır, "N ürün sepete eklendi · Geri al"; eklenemeyen ürün açıkça gösterilir, yerine öneri çıkar
 var TEKRAR=null,tostT=0;
 function tost(m,geri){let el=$("#qtost");if(!el){el=document.createElement("div");el.id="qtost";el.className="q-tost";el.setAttribute("role","status");document.body.appendChild(el)}
-  el.innerHTML=`${qi("ok")}<span>${esc(m)}</span>${geri?`<button type="button" id="qgeri">Geri al</button>`:""}`;el.hidden=false;clearTimeout(tostT);tostT=setTimeout(()=>{el.hidden=true},geri?7000:3500);
+  el.innerHTML=`${qi("ok")}<span>${esc(m)}</span>${geri?`<button type="button" id="qgeri">Geri al</button>`:""}`;el.hidden=false;clearTimeout(tostT);tostT=setTimeout(()=>{el.hidden=true},geri?3000:3500);
   if(geri)$("#qgeri").onclick=()=>{el.hidden=true;geri()}}
 function tekrarla(sp){if(!Array.isArray(sp)||!MENU.length)return;const atla=[],onceki=JSON.stringify(st.cart);let eklenen=0,adet=0;
   const atlaEkle=(ad,pid)=>{if(!atla.some(x=>x.ad===ad))atla.push({ad,pid})};
