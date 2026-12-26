@@ -505,6 +505,7 @@ body.q-mh .q-menu>h1,body.q-mh .q-drm,body.q-mh #qsrv,body.q-mh #mcart,body.q-mh
 .q-ft2{border-top:1px solid var(--q-sep);margin-top:28px;padding:20px 16px calc(var(--q-alt) + 84px);font-size:13.5px;color:var(--q-ink2);line-height:1.55;background:#fff}
 .q-ft2>div{display:flex;flex-direction:column;gap:18px} .q-ft2 b{color:var(--q-ink);display:block;margin-bottom:4px;font-size:14px}
 .q-ft2 a,.q-ft2 button{text-decoration:underline;text-underline-offset:2px} .q-ft2 .q-yl{display:flex;flex-wrap:wrap;gap:2px 14px;margin-bottom:6px}
+.q-etb{display:inline-flex;align-items:center;gap:5px;margin-top:4px} .q-etb svg{color:var(--q-ink)}
 body.q-tam .q-ft2{display:none}
 .q-tost{bottom:calc(var(--q-alt) + 100px)}
 #usheet #kurb{border-bottom:1px solid var(--q-sep);width:100%}
@@ -1144,7 +1145,7 @@ function alerjenler(p){const kat=nrm((MENU.find(c=>c.urunler.some(u=>u.id===p.id
 function alerjenHTML(p){const l=alerjenler(p);if(l===null)return "";
   return `<div class="q-alj"><b>Alerjenler:</b> ${l.length?esc(l.join(", ")):"Bilinen alerjen içermez"} · <details><summary>Ayrıntı</summary><small>${esc(ALJ_GENEL)}</small></details></div>`}
 // --- Yasal metinler (TASLAK: avukat ve mali müşavir kontrol edecek) ---
-const SATICI={unvan:"Can Şencan",vd:"Merter",vkn:"8030308916",mersis:"",eposta:"info@burgerator.com.tr",etbis:"",
+const SATICI={unvan:"Can Şencan",vd:"Merter",vkn:"8030308916",mersis:"",eposta:"info@burgerator.com.tr",
   adres:"Talatpaşa Cd. No 62/A, 34100 Bahçelievler / İstanbul",tel:"0212 555 05 15"};
 const SOZ_SURUM="taslak-2026-12-11",SOZ_SURUM_OO="taslak-2026-12-26-online";
 function saticiHTML(){return `<table><tr><td>Unvan</td><td>${SATICI.unvan}</td></tr><tr><td>Adres</td><td>${SATICI.adres}</td></tr><tr><td>Telefon</td><td>${SATICI.tel}</td></tr><tr><td>E-posta</td><td>${SATICI.eposta}</td></tr><tr><td>Vergi dairesi / no</td><td>${SATICI.vd} / ${SATICI.vkn}</td></tr>${SATICI.mersis?`<tr><td>MERSİS</td><td>${SATICI.mersis}</td></tr>`:""}</table>`}
@@ -1195,10 +1196,13 @@ const YASAL={
  alj:()=>`<h3 class="disp">Alerjen ve içerik bilgisi</h3><p>${esc(ALJ_GENEL)}</p><table>${MENU.flatMap(c=>c.urunler).map(p=>{const l=alerjenler(p);return l===null?"":`<tr><td>${esc(p.img?p.kisa:guzel(p.ad))}</td><td>${l.length?esc(l.join(", ")):"—"}</td></tr>`}).join("")}</table><p><i>Taslak liste, işletme tarafından ürün ürün onaylanacaktır.</i></p>`
 };
 function yasalAc(k){if(!YASAL[k])return;$("#yasal").innerHTML=YASAL[k]();$("#lsheet").classList.add("open");document.body.style.overflow="hidden"}
+// ET1226: panelden açılır (SAAT.etbis); geçerli kayıt sayfası yoksa yazı da yok
+function etbisHTML(){const e=SAAT&&SAAT.etbis;if(!e||!/^https:\/\/etbis\.ticaret\.gov\.tr\/tr\/SiteSorgulamaSonuc\?siteId=[0-9a-f-]{36}$/.test(e.url))return "";
+  return `<br><span class="q-etb"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><a href="${esc(e.url)}" target="_blank" rel="noopener">ETBİS’e kayıtlı</a></span>`}
 function altbilgiCiz(){const el=$("#altbilgi");if(!el)return;
   const saat=SAAT&&SAAT.saatler?SAAT.saatler:null;
   const sat=saat?[["Pazartesi–Cuma",saat[1]],["Cumartesi",saat[6]],["Pazar",saat[0]]].map(([g,x])=>`${g} ${x.acilis}–${x.kapanis}`).join("<br>")+`<br>Son sipariş ${saat[1].sonSiparis}`:"Pazartesi–Cuma 11:00–22:00<br>Cumartesi 12:00–22:00<br>Pazar 13:00–22:00";
-  el.innerHTML=`<div><b>Burgerator</b>${SATICI.unvan}<br>${SATICI.adres}<br><a href="tel:+902125550515">${SATICI.tel}</a> · <a href="mailto:${SATICI.eposta}">${SATICI.eposta}</a><br>Vergi: ${SATICI.vd} V.D. / ${SATICI.vkn}${SATICI.mersis?"<br>MERSİS: "+SATICI.mersis:""}${SATICI.etbis?"<br>"+SATICI.etbis:""}</div>
+  el.innerHTML=`<div><b>Burgerator</b>${SATICI.unvan}<br>${SATICI.adres}<br><a href="tel:+902125550515">${SATICI.tel}</a> · <a href="mailto:${SATICI.eposta}">${SATICI.eposta}</a><br>Vergi: ${SATICI.vd} V.D. / ${SATICI.vkn}${SATICI.mersis?"<br>MERSİS: "+SATICI.mersis:""}${etbisHTML()}</div>
    <div><b>Çalışma saatleri</b>${sat}</div>
    <div><b>Yasal</b><span class="q-yl"><button type="button" data-yasal="kvkk">KVKK</button><button type="button" data-yasal="obf">Ön bilgilendirme</button><button type="button" data-yasal="mss">Mesafeli satış</button><button type="button" data-yasal="iade">İptal ve iade</button>${ooAcik()?'<button type="button" data-yasal="rehber">Nasıl sipariş verilir?</button>':""}<button type="button" data-yasal="cerez">Çerez politikası</button><button type="button" data-cerez-ayar>Çerez tercihleri</button><button type="button" data-yasal="alj">Alerjen bilgisi</button></span>${ooAcik()?"Kartla online ya da kapıda: nakit, kredi kartı, yemek kartı.":"Ödeme yalnızca kapıda: nakit, kredi kartı veya yemek kartı."}</div>`}
 document.addEventListener("click",e=>{const y=e.target.closest("[data-yasal]");if(y){e.preventDefault();yasalAc(y.dataset.yasal)}});
