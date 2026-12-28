@@ -1147,7 +1147,7 @@ function alerjenHTML(p){const l=alerjenler(p);if(l===null)return "";
 // --- Yasal metinler (TASLAK: avukat ve mali müşavir kontrol edecek) ---
 const SATICI={unvan:"Can Şencan",vd:"Merter",vkn:"8030308916",mersis:"",eposta:"info@burgerator.com.tr",
   adres:"Talatpaşa Cd. No 62/A, 34100 Bahçelievler / İstanbul",tel:"0212 555 05 15"};
-const SOZ_SURUM="taslak-2026-12-11",SOZ_SURUM_OO="taslak-2026-12-26-online";
+const SOZ_SURUM="2026-12-28",SOZ_SURUM_OO="2026-12-28-online";
 function saticiHTML(){return `<table><tr><td>Unvan</td><td>${SATICI.unvan}</td></tr><tr><td>Adres</td><td>${SATICI.adres}</td></tr><tr><td>Telefon</td><td>${SATICI.tel}</td></tr><tr><td>E-posta</td><td>${SATICI.eposta}</td></tr><tr><td>Vergi dairesi / no</td><td>${SATICI.vd} / ${SATICI.vkn}</td></tr>${SATICI.mersis?`<tr><td>MERSİS</td><td>${SATICI.mersis}</td></tr>`:""}</table>`}
 function siparisOzetHTML(){const {sub,b}=totals();const pind=ppInd(sub),oind=odulIndirim(sub-pind);
   const sat=st.cart.map(l=>{const t=satir(l);return `<tr><td>${l.q} × ${esc(l.ad)}${l.opt.length?" ("+esc(l.opt.join(", "))+")":""}</td><td style="text-align:right">${t==null?"—":tl(t)}</td></tr>`}).join("");
@@ -1155,7 +1155,7 @@ function siparisOzetHTML(){const {sub,b}=totals();const pind=ppInd(sub),oind=odu
   return `<table>${sat||'<tr><td>Sepet boş</td><td></td></tr>'}${pind?`<tr><td>Parapuan</td><td style="text-align:right">−${tl(pind)}</td></tr>`:""}${oind?`<tr><td>Ödül</td><td style="text-align:right">−${tl(oind)}</td></tr>`:""}<tr><td>Teslimat ücreti</td><td style="text-align:right">Ücretsiz</td></tr><tr><td><b>Toplam (KDV dahil)</b></td><td style="text-align:right"><b>${tl(sub-pind-oind)}</b></td></tr></table>
    <p>Teslimat: ${adr||"—"}<br>Ödeme: ${ooSecili()?"kartla online, sipariş anında":ppSifir()?"kapıda ödeme yok, tamamı "+(pind&&oind?"parapuan ve ödülle":pind?"parapuanla":"ödülle"):"kapıda "+esc(odemeAd($("input[name=pay]:checked")?.value))}<br>${st.mode==="paket"&&st.zaman==="ileri"&&st.ileri?"Teslim zamanı: "+esc(ileriYaz(st.ileri)):"Tahmini süre: "+(st.mode==="paket"?(b?teslimSure(b):"adrese göre 15–45")+" dakika":"yaklaşık 10 dakika")}</p>`}
 const YASAL={
- obf:()=>`<h3 class="disp">Ön bilgilendirme formu</h3><p><i>Taslak metin, yayından önce hukuki kontrol yapılacaktır.</i></p>
+ obf:()=>`<h3 class="disp">Ön bilgilendirme formu</h3>
   <h4>1. Satıcı</h4>${saticiHTML()}
   <h4>2. Sipariş edilen ürünler ve toplam fiyat</h4>${siparisOzetHTML()}
   <h4>3. Ödeme</h4><p>${ooAcik()?"Ödemeyi sipariş anında kartla ya da teslimatta kapıda yaparsınız. Online ödemede tutar sipariş anında tek çekim alınır. Kart bilgilerinizi ödeme kuruluşu PayTR’nin güvenli sayfasına yazarsınız, bu bilgiler bize gelmez ve bizde saklanmaz. Kapıda nakit, kredi/banka kartı ve yemek kartı (Pluxee, Multinet, Tokenflex, Metropol, Setcard) geçer.":"Ödeme, teslimat sırasında kapıda nakit, kredi/banka kartı veya yemek kartıyla (Pluxee, Multinet, Tokenflex, Metropol, Setcard) yapılır. Sitede kart bilgisi alınmaz."} Fiyatlara KDV dahildir, teslimat ücreti alınmaz.</p>
@@ -1163,7 +1163,7 @@ const YASAL={
   <h4>5. Cayma hakkı</h4><p>Siparişler kişiye özel hazırlanan ve çabuk bozulabilen gıda ürünleri olduğundan, Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesi gereği cayma hakkı bulunmamaktadır. Hazırlanmaya başlanmamış siparişinizi iptal etmek için hemen ${SATICI.tel} numarasını arayabilirsiniz.${ooAcik()?" İptal edilen ya da teslim edilemeyen siparişte online ödediğiniz tutarın tamamı aynı karta iade edilir.":""}</p>
   <h4>6. Ayıplı ürün ve şikâyet</h4><p>Ürünle ilgili bir sorun olursa ${SATICI.tel} numarasından bize ulaşın. Şikâyetlerinizi, parasal sınırlar içinde yerleşim yerinizdeki Tüketici Hakem Heyeti'ne veya Tüketici Mahkemesi'ne iletebilirsiniz.</p>
   <h4>7. Alerjenler</h4><p>${esc(ALJ_GENEL)}</p>`,
- mss:()=>`<h3 class="disp">Mesafeli satış sözleşmesi</h3><p><i>Taslak metin, yayından önce hukuki kontrol yapılacaktır.</i></p>
+ mss:()=>`<h3 class="disp">Mesafeli satış sözleşmesi</h3>
   <h4>Madde 1. Taraflar</h4><p><b>Satıcı:</b></p>${saticiHTML()}<p><b>Alıcı:</b> ${esc($("#ad").value||"[Ad soyad]")}, ${esc($("#tel").value||"[Telefon]")}</p>
   <h4>Madde 2. Konu</h4><p>Bu sözleşme, alıcının burgerator.com.tr üzerinden sipariş verdiği aşağıdaki ürünlerin satışı ve teslimiyle ilgili tarafların hak ve yükümlülüklerini 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği'ne göre düzenler.</p>
   <h4>Madde 3. Ürünler, fiyat ve teslimat</h4>${siparisOzetHTML()}
@@ -1172,13 +1172,20 @@ const YASAL={
   <h4>Madde 6. Cayma hakkı</h4><p>Çabuk bozulabilen ve kişiye özel hazırlanan gıda ürünlerinde Yönetmeliğin 15. maddesi uyarınca cayma hakkı yoktur. Hazırlık başlamadan telefonla iptal edilebilir.</p>
   <h4>Madde 7. Uyuşmazlık</h4><p>Uyuşmazlıklarda Ticaret Bakanlığı'nca ilan edilen parasal sınırlar dahilinde Tüketici Hakem Heyetleri, aşan durumlarda Tüketici Mahkemeleri yetkilidir.</p>
   <h4>Madde 8. Yürürlük</h4><p>Alıcı, siparişi onaylamadan önce ön bilgilendirme formunu okuduğunu ve bu sözleşmeyi elektronik ortamda kabul ettiğini beyan eder. Sözleşme metni sipariş kaydıyla birlikte saklanır.</p>`,
- iade:()=>!ooAcik()?`<h3 class="disp">İptal ve iade</h3><p>Siparişiniz hazırlanmaya başlamadan önce ${SATICI.tel} numarasını arayarak iptal edebilirsiniz. Ödeme kapıda yapıldığı için iptalde herhangi bir ücret alınmaz.</p><p>Eksik, yanlış veya sorunlu ürün teslim edilirse aynı numaradan bize ulaşın; ürünü yeniden gönderir ya da bedelini iade ederiz.</p><p>Gıda ürünleri çabuk bozulabilir ve kişiye özel hazırlanır; bu nedenle cayma hakkı bulunmamaktadır.</p>`:`<h3 class="disp">İptal ve iade</h3>
+ iade:()=>!ooAcik()?`<h3 class="disp">İptal, iade ve geri ödeme</h3><h4>Siparişi iptal etmek</h4><p>Siparişiniz hazırlanmaya başlamadan önce ${SATICI.tel} numarasını arayarak iptal edebilirsiniz. Ödeme kapıda yapıldığı için iptalde herhangi bir ücret alınmaz.</p><h4>Eksik, yanlış ya da sorunlu ürün</h4><p>Eksik, yanlış veya sorunlu ürün teslim edilirse aynı numaradan bize ulaşın; ürünü yeniden gönderir ya da bedelini iade ederiz.</p><h4>Kartla online ödemede iade</h4><p>Sitede kartla online ödeme şu an kapalıdır. Açıldığında, iptal edilen ya da teslim edilemeyen siparişte ödediğiniz tutarın tamamı aynı karta iade edilir. İade aynı gün başlatılır. Kartınıza yansıma süresini bankanız belirler, genellikle birkaç iş günü sürer.</p><h4>Cayma hakkı</h4><p>Gıda ürünleri çabuk bozulabilir ve kişiye özel hazırlanır; bu nedenle cayma hakkı bulunmamaktadır.</p>`:`<h3 class="disp">İptal, iade ve geri ödeme</h3>
   <h4>Siparişi iptal etmek</h4><p>Siparişiniz hazırlanmaya başlamadan önce ${SATICI.tel} numarasını arayın. İptal ücreti yoktur. İleri tarihli siparişinizi, restorana iletilene kadar Siparişlerim’den kendiniz iptal edebilirsiniz.</p>
   <h4>Online ödediyseniz</h4><p>Ödediğiniz tutarı aynı karta iade ederiz. İadeyi aynı gün başlatırız. Kartınıza yansıma süresini bankanız belirler, genellikle birkaç iş günü sürer. İadenin durumunu Siparişlerim’de görürsünüz.</p>
   <h4>Paranız çekildi ama sipariş oluşmadıysa</h4><p>Bir şey yapmanız gerekmez. Tutarın tamamı kendiliğinden iade edilir ve durumu Siparişlerim’de görürsünüz.</p>
   <h4>Eksik, yanlış ya da sorunlu ürün</h4><p>Aynı numaradan bize ulaşın. Ürünü yeniden gönderir ya da bedelini iade ederiz.</p>
   <h4>Parapuan</h4><p>İptal edilen siparişte kullandığınız parapuan hesabınıza geri gelir.</p>
   <h4>Cayma hakkı</h4><p>Gıda ürünleri çabuk bozulabilir ve kişiye özel hazırlanır. Bu nedenle cayma hakkı bulunmamaktadır.</p>`,
+ teslimat:()=>`<h3 class="disp">Teslimat koşulları</h3>
+  <h4>Nasıl teslim edilir?</h4><p>Siparişinizi restorandan adresinize paket servisle getiririz. Kargoyla gönderim yapılmaz, gel-al hizmeti verilmez.</p>
+  <h4>Ücret</h4><p>Teslimat ücretsizdir. En az sipariş tutarı mahalleye göre değişir.</p>
+  <h4>Süre</h4><p>Mahallenize göre tahmini süre aşağıdadır. Yoğunluk, hava ve trafik süreyi uzatabilir. İleri bir saat de seçebilirsiniz.</p>
+  <h4>Saatler</h4><p>${saatMetni()}</p>
+  <h4>Ürün hazırlanamazsa</h4><p>Sizi telefonla arar ve siparişi iptal ederiz. Sorularınız için: ${SATICI.tel}.</p>
+  <h4>Teslimat bölgeleri</h4>${[...new Set(BOLGE.map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<p><b>${esc(il)}</b></p><table>${BOLGE.filter(b=>b[0]===il).sort((a,b)=>a[1].localeCompare(b[1],"tr")).map(b=>`<tr><td>${esc(b[1].replace(/ Mh\.$/,""))}</td><td style="text-align:right">${b[4]?"Şu an kapalı":`en az ${b[2]} ₺ · ${esc(teslimSure(b))} dk`}</td></tr>`).join("")}</table>`).join("")}`,
  rehber:()=>`<h3 class="disp">Nasıl sipariş verilir?</h3>
   <h4>1. Ürünlerinizi seçin</h4><p>Sepette adet ve seçimleri değiştirebilirsiniz.</p>
   <h4>2. Adres, zaman ve iletişim</h4><p>Her adımı “Değiştir”e dokunarak düzeltebilirsiniz.</p>
@@ -1187,7 +1194,7 @@ const YASAL={
   <h4>Sözleşmeniz</h4><p>Onayladığınız sözleşmenin sürümü ve onay saati siparişinizle birlikte saklanır.</p>
   <h4>Sorun olursa</h4><p>${SATICI.tel}. Tüketici Hakem Heyeti’ne ve Tüketici Mahkemesi’ne de başvurabilirsiniz.</p>`,
  kvkk:()=>ooAcik()?KVKK.replace("Ad, cep telefonu,","Ad, cep telefonu, online ödemede e-posta adresi,").replace("Sipariş yazılımımız (Adisyo),","Sipariş yazılımımız (Adisyo), online ödemede ödeme kuruluşu PayTR,"):KVKK,
- cerez:()=>`<h3 class="disp">Çerez politikası</h3><p><i>Taslak metin, yayından önce hukuki kontrol yapılacaktır.</i></p>
+ cerez:()=>`<h3 class="disp">Çerez politikası</h3>
   <h4>Zorunlu olanlar</h4><p>Sepetiniz, üyelik oturumunuz, kayıtlı adresiniz ve siparişlerinizi görebilmeniz için tarayıcınızın yerel depolama alanı kullanılır. Bunlar sitenin çalışması için gereklidir, izin gerektirmez ve üçüncü taraflarla paylaşılmaz.</p>
   <h4>Anonim sipariş istatistiği</h4><p>Sitenin nerede zorlandığını görmek için sayfa açıldığında, ürün açıldığında, sepete eklendiğinde ve sipariş adımları geçildiğinde kendi sunucumuza adsız bir sayım gönderilir. Bu sayım çerez kullanmaz, cihazınızda bir şey saklamaz; ad, telefon, adres ve IP adresi kaydedilmez, kimseyle paylaşılmaz.</p>
   <h4>Reklam ölçümü (isteğe bağlı)</h4><p>Yalnız izin verirseniz Google Ads etiketi yüklenir. Hangi reklamın sipariş getirdiğini ölçmek için Google'a sipariş numarası ve tutarı gönderilir; ad, telefon ve adres gönderilmez. Google bu amaçla çerez kullanır ve veriler yurt dışına aktarılabilir. İzin vermezseniz etiket hiç yüklenmez.</p>
@@ -1199,12 +1206,12 @@ function yasalAc(k){if(!YASAL[k])return;$("#yasal").innerHTML=YASAL[k]();$("#lsh
 // ET1226: panelden açılır (SAAT.etbis); geçerli kayıt sayfası yoksa yazı da yok
 function etbisHTML(){const e=SAAT&&SAAT.etbis;if(!e||!/^https:\/\/etbis\.ticaret\.gov\.tr\/tr\/SiteSorgulamaSonuc\?siteId=[0-9a-f-]{36}$/.test(e.url))return "";
   return `<br><span class="q-etb"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><a href="${esc(e.url)}" target="_blank" rel="noopener">ETBİS’e kayıtlı</a></span>`}
+function saatMetni(){const saat=SAAT&&SAAT.saatler?SAAT.saatler:null;return saat?[["Pazartesi–Cuma",saat[1]],["Cumartesi",saat[6]],["Pazar",saat[0]]].map(([g,x])=>`${g} ${x.acilis}–${x.kapanis}`).join("<br>")+`<br>Son sipariş ${saat[1].sonSiparis}`:"Pazartesi–Cuma 11:00–22:00<br>Cumartesi 12:00–22:00<br>Pazar 13:00–22:00";}
 function altbilgiCiz(){const el=$("#altbilgi");if(!el)return;
-  const saat=SAAT&&SAAT.saatler?SAAT.saatler:null;
-  const sat=saat?[["Pazartesi–Cuma",saat[1]],["Cumartesi",saat[6]],["Pazar",saat[0]]].map(([g,x])=>`${g} ${x.acilis}–${x.kapanis}`).join("<br>")+`<br>Son sipariş ${saat[1].sonSiparis}`:"Pazartesi–Cuma 11:00–22:00<br>Cumartesi 12:00–22:00<br>Pazar 13:00–22:00";
+  const sat=saatMetni();
   el.innerHTML=`<div><b>Burgerator</b>${SATICI.unvan}<br>${SATICI.adres}<br><a href="tel:+902125550515">${SATICI.tel}</a> · <a href="mailto:${SATICI.eposta}">${SATICI.eposta}</a><br>Vergi: ${SATICI.vd} V.D. / ${SATICI.vkn}${SATICI.mersis?"<br>MERSİS: "+SATICI.mersis:""}${etbisHTML()}</div>
    <div><b>Çalışma saatleri</b>${sat}</div>
-   <div><b>Yasal</b><span class="q-yl"><button type="button" data-yasal="kvkk">KVKK</button><button type="button" data-yasal="obf">Ön bilgilendirme</button><button type="button" data-yasal="mss">Mesafeli satış</button><button type="button" data-yasal="iade">İptal ve iade</button>${ooAcik()?'<button type="button" data-yasal="rehber">Nasıl sipariş verilir?</button>':""}<button type="button" data-yasal="cerez">Çerez politikası</button><button type="button" data-cerez-ayar>Çerez tercihleri</button><button type="button" data-yasal="alj">Alerjen bilgisi</button></span>${ooAcik()?"Kartla online ya da kapıda: nakit, kredi kartı, yemek kartı.":"Ödeme yalnızca kapıda: nakit, kredi kartı veya yemek kartı."}</div>`}
+   <div><b>Yasal</b><span class="q-yl"><button type="button" data-yasal="kvkk">KVKK</button><button type="button" data-yasal="obf">Ön bilgilendirme</button><button type="button" data-yasal="mss">Mesafeli satış</button><button type="button" data-yasal="iade">İptal ve iade</button><button type="button" data-yasal="teslimat">Teslimat koşulları</button>${ooAcik()?'<button type="button" data-yasal="rehber">Nasıl sipariş verilir?</button>':""}<button type="button" data-yasal="cerez">Çerez politikası</button><button type="button" data-cerez-ayar>Çerez tercihleri</button><button type="button" data-yasal="alj">Alerjen bilgisi</button></span>${ooAcik()?"Kartla online ya da kapıda: nakit, kredi kartı, yemek kartı.":"Ödeme yalnızca kapıda: nakit, kredi kartı veya yemek kartı."}</div>`}
 document.addEventListener("click",e=>{const y=e.target.closest("[data-yasal]");if(y){e.preventDefault();yasalAc(y.dataset.yasal)}});
 // --- 5) Üye olmayan siparişte telefon doğrulama (kapıda ödeme sahte sipariş önlemi) ---
 const TO_K="bgr-telonay";const T_={adim:"gonder",tel:"",testKod:"",hata:"",bekle:false};
@@ -1418,7 +1425,7 @@ async function api(path,body,ms){const h={"Content-Type":"application/json"};con
   const r=await fetch(API+path,{method:body?"POST":"GET",headers:h,body:body?JSON.stringify(body):undefined,signal:ac?ac.signal:undefined});const d=await r.json().catch(()=>({ok:false,hata:"Bağlantı hatası"}));
   if(r.status===401&&UYE){UYE=null;uyeKaydet();uyeHepsi()}return d}finally{clearTimeout(sure)}}
 async function hesapYenile(){if(!UYE)return;const d=await api("/hesap");if(d.ok){if(!UYE._fav){UYE._fav=1;favEsitle();sadakatYukle()}PPD=null;ppYaz(d);Object.assign(UYE,{ad:d.ad,tel:d.tel,hareketler:d.hareketler,adresler:d.adresler||[]});uyeKaydet();uyeHepsi();if($("#v-co").classList.contains("on"))varsayilanAdres()}}
-const KVKK=`<div class="kvkk"><h4>Kişisel verilerin korunması aydınlatma metni (taslak)</h4>
+const KVKK=`<div class="kvkk"><h4>Kişisel verilerin korunması aydınlatma metni</h4>
 <p>Veri sorumlusu: Burgerator, Talatpaşa Cd. No 62/A Bahçelievler / İstanbul.</p>
 <h4>Hangi verileri işliyoruz?</h4><p>Ad, cep telefonu, teslimat adresi ve konumu, sipariş geçmişi, puan hareketleri.</p>
 <h4>Neden?</h4><p>Siparişinizi almak ve teslim etmek, üyelik ve para puan programını yürütmek, yasal yükümlülüklerimizi yerine getirmek. Kampanya SMS'i yalnızca ayrıca izin verirseniz gönderilir.</p>
@@ -1429,7 +1436,7 @@ const KVKK=`<div class="kvkk"><h4>Kişisel verilerin korunması aydınlatma metn
 <h4>Haklarınız</h4><p>KVKK md. 11 kapsamındaki haklarınız için 0212 555 05 15 numaralı telefondan veya işletme adresimizden bize ulaşabilirsiniz. Üyeliğinizi ve puanlarınızı silmemizi istediğiniz zaman isteyebilirsiniz.</p></div>`;
 // Hesap (Square maketi 08): giriş tek ekran, şifre yok; üyede puan en büyük öğe
 function uyeSonCiz(){const el=$("#uyeson");if(!el)return;
-  el.innerHTML=U_.kvkkAcik?"":`<details class="q-dt"><summary class="q-ls"><span class="q-ik">${qi("belge")}</span><div><b>Yasal metinler</b><small>KVKK, sözleşme, çerez, alerjen bilgisi</small></div><span class="q-sag">${qi("sag")}</span></summary><div class="q-dti">${[["kvkk","Aydınlatma metni (KVKK)"],["obf","Ön bilgilendirme formu"],["mss","Mesafeli satış sözleşmesi"],["cerez","Çerez politikası"],["alerjen","Alerjen bilgisi"]].map(([k,a])=>`<button type="button" class="q-lnk" data-yasal="${k}">${a}</button>`).join("")}</div></details>
+  el.innerHTML=U_.kvkkAcik?"":`<details class="q-dt"><summary class="q-ls"><span class="q-ik">${qi("belge")}</span><div><b>Yasal metinler</b><small>KVKK, sözleşme, çerez, alerjen bilgisi</small></div><span class="q-sag">${qi("sag")}</span></summary><div class="q-dti">${[["kvkk","Aydınlatma metni (KVKK)"],["obf","Ön bilgilendirme formu"],["mss","Mesafeli satış sözleşmesi"],["teslimat","Teslimat koşulları"],["iade","İptal, iade ve geri ödeme"],["cerez","Çerez politikası"],["alerjen","Alerjen bilgisi"]].map(([k,a])=>`<button type="button" class="q-lnk" data-yasal="${k}">${a}</button>`).join("")}</div></details>
    ${UYE?`<button type="button" class="q-btn q-kz q-s" id="ucikis2" style="margin-top:16px">Çıkış yap</button>`:""}`}
 function uyeHTML(){uyeSonCiz();{const us=$("#usheet");if(us)us.classList.toggle("q-grs",!UYE)}
   const al=(id,lb,at,ek="")=>`<div class="q-al"><label for="${id}">${lb}${ek}</label><input id="${id}" ${at}></div>`;
