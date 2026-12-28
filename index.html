@@ -1188,7 +1188,7 @@ const YASAL={
   <h4>Parapuan</h4><p>İptal edilen siparişte kullandığınız parapuan hesabınıza geri gelir.</p>
   <h4>Cayma hakkı</h4><p>Gıda ürünleri çabuk bozulabilir ve kişiye özel hazırlanır. Bu nedenle cayma hakkı bulunmamaktadır.</p>`,
  teslimat:()=>`<h3 class="disp">Teslimat koşulları</h3>
-  <h4>Nasıl teslim edilir?</h4><p>Siparişinizi restorandan adresinize paket servisle getiririz. Kargoyla gönderim yapılmaz, gel-al hizmeti verilmez.</p>
+  ${SAAT&&SAAT.teslimat?esc(SAAT.teslimat).split(/\n+/).filter(Boolean).map(x=>"<p>"+x+"</p>").join(""):""}<h4>Nasıl teslim edilir?</h4><p>Siparişinizi restorandan adresinize paket servisle getiririz. Kargoyla gönderim yapılmaz, gel-al hizmeti verilmez.</p>
   <h4>Ücret</h4><p>Teslimat ücretsizdir. En az sipariş tutarı mahalleye göre değişir.</p>
   <h4>Süre</h4><p>Mahallenize göre tahmini süre aşağıdadır. Yoğunluk, hava ve trafik süreyi uzatabilir. İleri bir saat de seçebilirsiniz.</p>
   <h4>Saatler</h4><p>${saatMetni()}</p>
