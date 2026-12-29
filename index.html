@@ -531,7 +531,7 @@ body.q-tam .q-ft2{display:none}
   #usheet.q-grs .q-yap{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));padding:12px 16px;border-top:1px solid var(--q-sep);z-index:3}
   #usheet.q-grs #uyeson{display:none}
 }
-/* 02b, 02c: telefonda ürün fotoğrafı sabit kalır, seçenekler altından kayar (maketteki kaydırılmış hâl) */
+/* 02b, 02c: telefonda ürün fotoğrafı sabit kalır, seçenekler altından kayar (maketteki kaydırılmış hal) */
 @media(max-width:980px){#panel .q-hero{position:sticky;top:0;z-index:1}}
 </style>
 <style>/*MENUYOK*/#v-menu .q-menu>h1.q-b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media(min-width:981px){#v-menu .q-drm{padding-top:28px}}</style>
@@ -941,7 +941,7 @@ async function haritaAc(center,zoom){const g=await gLoad();if(!g)return false;$(
     GEO=new g.gc.Geocoder();MAP.addListener("dragstart",()=>{clearTimeout(geoT);pinAktif=true});MAP.addListener("idle",()=>{clearTimeout(geoT);geoT=setTimeout(pinOku,500)})}
   else{MAP.setCenter(center);if(zoom)MAP.setZoom(zoom)}return true}
 let sonPin="",pinAktif=false,OTOADR={s:"",b:""};
-// Konumdan/pinden sokak ve bina no: yalnız kutu boşsa ya da hâlâ otomatik doldurulan değerdeyse yazılır (müşterinin yazdığı ezilmez)
+// Konumdan/pinden sokak ve bina no: yalnız kutu boşsa ya da hala otomatik doldurulan değerdeyse yazılır (müşterinin yazdığı ezilmez)
 /*KZ1222*/ let UYGADR=null,KBAS=null;const ADRALAN=["#sokak","#bina","#kat","#daire","#tarif"];
 function adrDeg(){return ADRALAN.map(x=>$(x).value)}
 function mesafeM(a,b){if(!a||!b||!isFinite(a.lat)||!isFinite(b.lat))return Infinity;const r=Math.PI/180,x=(b.lng-a.lng)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return Math.sqrt(x*x+y*y)*6371000}
@@ -1085,7 +1085,7 @@ function ygCiz(){const el=$("#qyg");if(!el)return;const y=SAAT&&SAAT.acik&&SAAT.
 function ygEsitle(){const k=(SAAT&&SAAT.yogun?"1":"0")+(SAAT&&SAAT.mkSure||0);if((YGK!==null&&k!==YGK)||k!=="00")fetch(API+"/bolgeler").then(r=>r.json()).then(L=>{if(!Array.isArray(L))return;try{localStorage.setItem("bgr-bolge",JSON.stringify(L))}catch(e){}bolgeUygula(L)}).catch(()=>{});YGK=k}
 // AY1221 (6. fikir, Can 2026-12-21 "hepsini kur"): yoğunluk modu "ileri saate al" ile açıldıysa modun kapattığı uzak mahalle kapanmaz.
 // /bolgeler o mahalle için bugünün uygun teslim saatlerini verir (ileri:["21:15",...], en çok 4, dolan saat listede olmaz). Müşteri adres adımında
-// sarı kartı görür, saati seçer; sipariş "planlı" yolundan yürür (st.zaman="ileri", st.ileri={tarih:bugün,saat}). st.yg bu hâlin işaretidir.
+// sarı kartı görür, saati seçer; sipariş "planlı" yolundan yürür (st.zaman="ileri", st.ileri={tarih:bugün,saat}). st.yg bu halin işaretidir.
 function ygSaatler(i){const b=i!==""&&i!=null?BOLGE[+i]:null;return b&&b[4]&&b[5]&&Array.isArray(b[7])?b[7]:[]}
 function ygIleri(i){return ygSaatler(i).length>0}
 function ygBugun(){return new Date(Date.now()+3*3600e3).toISOString().slice(0,10)}
@@ -1094,7 +1094,7 @@ function ygBtn(){return st.yg&&st.ileri&&st.ileri.saat?st.ileri.saat+" teslim i�
 function ygCipler(i){const sec=st.ileri&&st.ileri.saat;return `<div class="q-ygs" role="radiogroup" aria-label="Teslim saati">${ygSaatler(i).map(q=>`<button type="button" role="radio" aria-checked="${q===sec}" class="${q===sec?"on":""}" data-ygs="${esc(q)}">${esc(q)}</button>`).join("")}</div>`}
 function ygIleriKart(i){return `<div class="q-ygl" role="status"><b><i></i>${esc(BOLGE[+i][1].replace(/ Mh\.$/,""))} Mah. · en erken ${esc(ygSaatler(i)[0])}</b><p>Şu an çok yoğunuz, uzak mahallelere hemen çıkamıyoruz. Siparişini şimdi ver, <b>seçtiğin saatte</b> kapında olsun.</p>${ygCipler(i)}<a class="q-yga" href="tel:+902125550515"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h3l1.6 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.6v3A2 2 0 0 1 18.4 20 15 15 0 0 1 4 5.6 2 2 0 0 1 6 3.5z"/></svg>Restoranı ara</a></div>`}
 function ygDugme(){try{const sb=document.querySelector('#form .q-stp[data-s="adres"] .q-sbtn');if(!sb||sb.disabled)return;const t=ygBtn()||(ADRSEC&&UYE?"Bu adrese gönder":"Adresimi kaydet");if(sb.textContent!==t)sb.textContent=t}catch(e){}}
-// Her çizimde (render başında) çağrılır: seçili mahalle ileri saate alınmışsa hâli kurar, kartı çizer; değilse hâli geri alır.
+// Her çizimde (render başında) çağrılır: seçili mahalle ileri saate alınmışsa hali kurar, kartı çizer; değilse hali geri alır.
 function ygAdres(){const el=$("#ygil"),on=st.mode==="paket"&&ygIleri(st.mh);
   if(!on){if(st.yg){st.yg=0;st.ygM="";st.zaman="";st.ileri=null; // mod bitti ya da başka mahalle: sipariş yeniden "en kısa sürede"; zaman adımı yeniden onaylatılır
       try{ADIM.ygG=false;ADIM.ok.delete("zaman");if(st.mh==="")ADIM.ok.delete("adres");const k=st.mh===""?"adres":"zaman";if(ADIM.on&&ADIM.on!=="adres"&&ADIM.on!==k)adimAc(k,false)}catch(e){}ygDugme()}
@@ -1169,7 +1169,7 @@ const YASAL={
   <h4>3. Ödeme</h4><p>${ooAcik()?"Ödemeyi sipariş anında kartla ya da teslimatta kapıda yaparsınız. Online ödemede tutar sipariş anında tek çekim alınır. Kart bilgilerinizi ödeme kuruluşu PayTR’nin güvenli sayfasına yazarsınız, bu bilgiler bize gelmez ve bizde saklanmaz. Kapıda nakit, kredi/banka kartı ve yemek kartı (Pluxee, Multinet, Tokenflex, Metropol, Setcard) geçer.":"Ödeme, teslimat sırasında kapıda nakit, kredi/banka kartı veya yemek kartıyla (Pluxee, Multinet, Tokenflex, Metropol, Setcard) yapılır. Sitede kart bilgisi alınmaz."} Fiyatlara KDV dahildir, teslimat ücreti alınmaz.</p>
   <h4>4. Teslimat</h4><p>Sipariş, bildirdiğiniz adrese paket servisle teslim edilir. Gel-al (restorandan teslim alma) hizmeti verilmemektedir. Belirtilen süreler tahminidir; yoğunluk, hava ve trafik durumuna göre değişebilir. Paket servis yalnız listedeki mahallelere ve mahalleye özel minimum tutarın üzerindeki siparişlere yapılır.</p>
   <h4>5. Cayma hakkı</h4><p>Siparişler kişiye özel hazırlanan ve çabuk bozulabilen gıda ürünleri olduğundan, Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesi gereği cayma hakkı bulunmamaktadır. Hazırlanmaya başlanmamış siparişinizi iptal etmek için hemen ${SATICI.tel} numarasını arayabilirsiniz.${ooAcik()?" İptal edilen ya da teslim edilemeyen siparişte online ödediğiniz tutarın tamamı aynı karta iade edilir.":""}</p>
-  <h4>6. Ayıplı ürün ve şikâyet</h4><p>Ürünle ilgili bir sorun olursa ${SATICI.tel} numarasından bize ulaşın. Şikâyetlerinizi, parasal sınırlar içinde yerleşim yerinizdeki Tüketici Hakem Heyeti'ne veya Tüketici Mahkemesi'ne iletebilirsiniz.</p>
+  <h4>6. Ayıplı ürün ve şikayet</h4><p>Ürünle ilgili bir sorun olursa ${SATICI.tel} numarasından bize ulaşın. Şikayetlerinizi, parasal sınırlar içinde yerleşim yerinizdeki Tüketici Hakem Heyeti'ne veya Tüketici Mahkemesi'ne iletebilirsiniz.</p>
   <h4>7. Alerjenler</h4><p>${esc(ALJ_GENEL)}</p>`,
  mss:()=>`<h3 class="disp">Mesafeli satış sözleşmesi</h3>
   <h4>Madde 1. Taraflar</h4><p><b>Satıcı:</b></p>${saticiHTML()}<p><b>Alıcı:</b> ${esc($("#ad").value||"[Ad soyad]")}, ${esc($("#tel").value||"[Telefon]")}</p>
@@ -1877,7 +1877,7 @@ const GIDEN_K="bgr-giden",GIDEN_MS=36e5,GIDEN_ERKEN=30e3;
 const kisaIz=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const sepetGovde=()=>st.cart.map(l=>({id:l.uid,adet:l.q,secim:l.secim,cikar:l.cikar,not:l.note}));
 function giden(v){try{if(v)localStorage.setItem(GIDEN_K,JSON.stringify(v));else if(v===null)localStorage.removeItem(GIDEN_K);else{const o=JSON.parse(localStorage.getItem(GIDEN_K)||"null");if(!o)return null;const y=Date.now()-o.t;if(/^[a-f0-9]{32}$/.test(o.id||"")&&y<GIDEN_MS&&y>-6e4)return o;localStorage.removeItem(GIDEN_K)}}catch(e){}return null}
-// dönüş: var (sipariş açılmış, d = ilk cevap) | yok | belki (sunucu da bilmiyor) | surer (ilk istek hâlâ işleniyor olabilir). Sunucuya ulaşılamazsa hata fırlar
+// dönüş: var (sipariş açılmış, d = ilk cevap) | yok | belki (sunucu da bilmiyor) | surer (ilk istek hala işleniyor olabilir). Sunucuya ulaşılamazsa hata fırlar
 async function gidenSor(g){const d=await api("/siparis",{istekId:g.id,tip:g.masa?"masa":"paket",masa:g.masa||null,tel:g.tel,sepet:[]},15000);
   if(d.ok)return{s:d.tekrar?"var":"belki",d};if(d.belirsiz)return{s:"belki"};if(d.isleniyor)return{s:"surer"};if(/hatası|başka bilgilere/.test(d.hata||""))throw new Error(d.hata);
   return{s:Date.now()-(g.s||g.t)<GIDEN_ERKEN?"surer":"yok"}}
@@ -1914,7 +1914,7 @@ function hataEkran(tur,msj){ooKartKapat();ooHalSil();const {top}=coDurum(),sira=
   $("#hnot").innerHTML=tur==="konum"?`${qi("bilgi")}<div><b>Nasıl açılır?</b><small>Tarayıcı “Konumunuza izin verilsin mi?” diye sorunca İzin ver’e dokunun.</small></div>`
     :konum?`${qi("bilgi")}<div><b>Sepetiniz duruyor</b><small>Telefonun konumunu açıp tekrar deneyin ya da siparişinizi garsonumuza verin.</small></div>`
     :sira?`${qi("yenile")}<div><b>Bağlantı gelince kendiliğinden gönderilecek</b><small>Bu sayfayı açık tutun. 10 dakikadan geç gelirse önce size sorarız. İki kez gönderilmez.</small></div>`
-    :sor?`${qi("bilgi")}<div><b>Onayınız olmadan gönderilmez</b><small>Bağlantı bir süre yoktu. Siparişi hâlâ istiyorsanız aşağıdan gönderin; istemiyorsanız vazgeçin.</small></div>`
+    :sor?`${qi("bilgi")}<div><b>Onayınız olmadan gönderilmez</b><small>Bağlantı bir süre yoktu. Siparişi hala istiyorsanız aşağıdan gönderin; istemiyorsanız vazgeçin.</small></div>`
     :iptal&&msj?`${qi("bilgi")}<div><b>Sepetiniz duruyor</b><small>İleri bir saate sipariş vermek için Sepet’e dönüp teslim zamanını seçebilirsiniz.</small></div>`
     :iptal?`${qi("bilgi")}<div><b>Kendiliğinden gönderilmeyecek</b><small>Siparişinizi telefonla verebilirsiniz. Buradan göndermek isterseniz Tekrar dene’ye dokunun.</small></div>`
     :ara?`${qi("uyari")}<div><b>Tekrar göndermeyin</b><small>İki sipariş oluşmaması için bizi arayın, hemen kontrol edelim.${st.puan?" Kullandığınız parapuan, siparişin durumu belli olana kadar bekler.":""}${uye?" Siparişlerim'de görünüyorsa siparişiniz alınmıştır.":""}</small>${uye?`<button type="button" class="q-btn q-ik q-s" style="margin-top:10px" data-sipac>Siparişlerim'e bak</button>`:""}</div>`
@@ -1937,7 +1937,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#hgarson")){go("menu"
   if(e.target.closest("#hvaz")||e.target.closest("#hgeri")){if(OO_HAL){ooHalSil();go(st.cart.length?"co":"menu")}else go("co");return}
   // belirsiz durumda (sunucu tekrar anahtarını tanımıyorsa) tekrar gönderme ikinci bir onay ister (denetim 1 geçici çare)
   const y=e.target.closest("#hyine");if(y){if(!y.dataset.onay){y.dataset.onay="1";y.innerHTML="İki sipariş oluşabilir. Yine de gönder";return}SIRA_GECIS=true;go("co");SIRA_GECIS=false;setTimeout(send,300);return}
-  if(e.target.closest("#htekrar")){if(!navigator.onLine){const b=$("#htekrar"),eski=b.innerHTML;b.textContent="Bağlantı hâlâ yok";setTimeout(()=>{if(b.isConnected)b.innerHTML=eski},1600);return}
+  if(e.target.closest("#htekrar")){if(!navigator.onLine){const b=$("#htekrar"),eski=b.innerHTML;b.textContent="Bağlantı hala yok";setTimeout(()=>{if(b.isConnected)b.innerHTML=eski},1600);return}
     if(SIRA){siraGonder();return}SIRA_GECIS=true;go("co");SIRA_GECIS=false;setTimeout(send,300);return}
   const t=e.target.closest("#otakip");if(t&&!t.getAttribute("href")){e.preventDefault();sipAc();return}
   // denetim 5: takip anahtarı bağlantıda durmaz, yalnız dokunulduğunda eklenir
@@ -2022,7 +2022,7 @@ async function send(){
   finally{clearTimeout(uzun);gonderiliyor=false;if($("#ood")&&!OOY)ooKartKapat();render()}
 }
 // ================= OO1226 · KARTLA ONLINE ÖDEME (PayTR) =================
-// Seçenek yalnız servis /saat cevabında online.acik:true derse çıkar; aksi hâlde site eskisi gibi davranır.
+// Seçenek yalnız servis /saat cevabında online.acik:true derse çıkar; aksi halde site eskisi gibi davranır.
 // Kart ekranı PayTR'nindir. Sonucu site ASLA kendisi söylemez: "alındı", "alınamadı", "para çekilmedi" yalnız servisin /odeme/durum cevabından gelir.
 const OO_K="bgr-oo",OO_EP="bgr-eposta",OO_PAYTR="https://www.paytr.com/",OO_GEC=40e3;
 const ooAcik=()=>!!(SAAT&&SAAT.online&&SAAT.online.acik),ooVar=()=>ooAcik()&&st.mode==="paket",ooPosta=()=>ooAcik()&&!!SAAT.online.posta;
