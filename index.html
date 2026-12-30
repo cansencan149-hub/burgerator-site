@@ -145,7 +145,7 @@ body{--q-alt:calc(63px + env(safe-area-inset-bottom))}
 .q-ua p{margin:6px 0 0;font-size:14.5px;color:var(--q-ink2);line-height:1.42}
 .q-alj{font-size:13px;margin-top:8px;color:var(--q-ink)}
 .q-alj summary{display:inline;color:var(--q-ink2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;list-style:none} .q-alj summary::-webkit-details-marker{display:none}
-.q-alj details{display:inline} .q-alj details[open]{display:block} .q-alj details small{display:block;margin-top:6px;line-height:1.4}
+.q-aljt{color:inherit;white-space:nowrap} .q-alj details{display:inline} .q-alj details[open]{display:block} .q-alj details small{display:block;margin-top:6px;line-height:1.4}
 .q-ic{padding:0 16px 20px}
 .q-gb{display:flex;align-items:center;gap:8px;margin:20px 0 4px;font-size:16px;font-weight:600}
 .q-gb small{font-weight:400}
@@ -790,7 +790,7 @@ function satir(l){const h=U[l.uid];if(!h)return null;const f=fiyat(h.u);if(f==nu
 
 // 2026-12-15 hız: son menü cihazda saklanır, sayfa anında açılır; sunucudan gelen yeni menü sessizce yerine geçer
 const MENU_K="bgr-menu";
-function menuKur(d){U={};
+function menuKur(d){U={};ALJ=d.alj||null;
     MENU=d.kategoriler.map(c=>({ad:c.ad,goster:(KAT[c.ad]||[c.ad])[0],not:(KAT[c.ad]||["",""])[1],id:"k"+Math.abs([...c.ad].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)),
       urunler:c.urunler.map(p=>{const e=EK[anahtar(p.ad)]||null,oz=p.ozel||{};p.birimler.forEach(u=>U[u.id]={p,u});return {...p,kn:((KAT[c.ad]||["",""])[1]||"").replace(/\s+gelir\.$/,"").replace(/^Hepsi\s+/,""),kisa:oz.ad?oz.ad.replace(/\s*men[üu]$/i,""):kisa(p.ad),img:oz.foto?IMG+oz.foto:e?IMG+e[0]:"",d:oz.aciklama!=null?oz.aciklama:e?e[1]:"",cikar:e?e[2]:[],pop:oz.populer!=null?(oz.populer?1:0):e?e[3]:0}})}));
     st.cart=st.cart.filter(l=>U[l.uid]&&!U[l.uid].p.tukendi);
@@ -801,8 +801,8 @@ async function yukle(ses){
   if(!hazir&&!ses){document.body.classList.remove("q-mh");$("#cats").innerHTML='<p class="q-ka" style="padding:18px 0">Menü yükleniyor…</p>'}
   try{
     const d=await sureli(API+"/menu",25000);if(!d.kategoriler)throw new Error(d.hata||"menü yok");HUNI("menu");clearTimeout(gec);MENU_DURUM=1;document.body.classList.remove("q-mh");
-    if(JSON.stringify(d.kategoriler)!==eski){if(hazir&&$("#sheet").classList.contains("open"))MENU_BEKLE=d;else menuKur(d)}
-    try{localStorage.setItem(MENU_K,JSON.stringify({kategoriler:d.kategoriler}))}catch(e){}
+    ALJ=d.alj||null;aljYenile(d);if(JSON.stringify(d.kategoriler)!==eski){if(hazir&&$("#sheet").classList.contains("open"))MENU_BEKLE=d;else menuKur(d)}
+    try{localStorage.setItem(MENU_K,JSON.stringify({kategoriler:d.kategoriler,alj:d.alj}))}catch(e){}
   }catch(e){clearTimeout(gec);if(e&&e.name!=="AbortError")tyHata(t0);if(hazir||no!==MENU_NO)return;if(!ses)HUNI("menu-hata",e&&e.message);MENU_DURUM=2;menuYok()}
 }
 function menuYok(){document.body.classList.add("q-mh");$("#tabs").innerHTML="";$("#cats").innerHTML=telAc()?`<div class="q-bos q-mbos"><span class="q-bi">${qi("tel")}</span><h3>Site şu an sipariş alamıyor. Arayın.</h3>${telDug(tyBelirsiz())}<button type="button" class="q-btn q-ik q-s" style="margin-top:8px" onclick="location.reload()">${qi("yenile")}Tekrar dene</button></div>`:`<div class="q-bos q-mbos"><span class="q-bi">${qi("wifi")}</span><h3>Menü şu an açılamadı</h3><p>Bağlantınızı kontrol edin. Sorun sürerse bizi arayın.</p><button type="button" class="q-btn" onclick="location.reload()">${qi("yenile")}Tekrar dene</button><a class="q-btn q-ik q-s" style="margin-top:8px" href="tel:+902125550515">${qi("tel")}0212 555 05 15</a></div>`}
@@ -1140,18 +1140,19 @@ function saatCiz(){const k=$("#kapali");tySaat();const tel=telAc();document.body
 // --- Tahmini teslim (Can, 2026-12-11): ürün en fazla 6 dk'da hazır; süre mahallenin uzaklığına göre ---
 // Mahalleler min. tutara göre gruplandı: 300-500 yakın, 800 orta, 1200-2000 uzak, 3000+ en uzak (30-45)
 function teslimSure(b){if(b[3])return String(b[3]).replace("-","–");const m=b[2];return m<=500?"15–20":m<=800?"20–25":m<=2000?"25–30":"30–45"}
-// --- Alerjenler (TASLAK, Can'ın bilgisine göre; ürün ürün onaylanacak) ---
-// Ekmek: susam yok, buğday unu var. Soslar: yumurta + hardal. Tavuk panesi: un + ayran (süt). Patates ve tavuk ayrı yağda.
-const ALJ_GENEL="Ürünlerimizde susam kullanılmaz. Aynı mutfakta gluten, süt, yumurta ve hardal kullanıldığı için eser miktarda bulaşma olabilir. Patates ve tavuk ayrı yağlarda kızartılır. Alerjiniz varsa sipariş notuna yazın veya 0212 555 05 15'i arayın.";
-function alerjenler(p){const kat=nrm((MENU.find(c=>c.urunler.some(u=>u.id===p.id))||{}).ad||""),a=nrm(p.ad);
-  if(kat==="burgermenüler"||kat==="tavukburger")return["Gluten (buğday)","Süt","Yumurta","Hardal"];
-  if(/mozarella|mozzarella/.test(a))return["Gluten (buğday)","Süt"];
-  if(/soğan/.test(a))return["Gluten (buğday)"];
-  if(/patates/.test(a))return[];
-  if(kat==="soslar")return["Yumurta","Hardal"];
-  return null}
-function alerjenHTML(p){const l=alerjenler(p);if(l===null)return "";
-  return `<div class="q-alj"><b>Alerjenler:</b> ${l.length?esc(l.join(", ")):"Bilinen alerjen içermez"} · <details><summary>Ayrıntı</summary><small>${esc(ALJ_GENEL)}</small></details></div>`}
+// --- Alerjenler: restoran panelden yazar ve onaylar, servis /menu ile yalnız onaylananı verir (ALJ1229) ---
+let ALJ=null; // {not, t}: mutfak notu ve son onay zamanı
+const aljSatir=s=>esc(s).replace(/\n+/g,"<br>");
+const aljTel=()=>`<a class="q-aljt" href="tel:${SATICI.tel.replace(/\s/g,"")}">${SATICI.tel}</a>`;
+const aljListe=(l,yok)=>l.length?esc(l.join(", ")):yok;
+function alerjenHTML(p){if(!Array.isArray(p.alj))return `<div class="q-alj"><b>Alerjenler:</b> bilgi için bizi arayın ${aljTel()}</div>`;
+  const n=ALJ&&ALJ.not,ic=p.icerik;
+  return `<div class="q-alj"><b>Alerjenler:</b> ${aljListe(p.alj,"Bilinen alerjen içermez")}${n||ic?` · <details><summary>Ayrıntı</summary><small>${ic?`<b>İçindekiler:</b> ${aljSatir(ic)}`:""}${ic&&n?"<br><br>":""}${n?aljSatir(n):""}</small></details>`:""}</div>`}
+// ürün penceresi açıkken gelen yeni bilgi yerinde yenilenir (menünün kalanı pencere kapanınca)
+function aljYenile(d){const e=$("#panel .q-alj");if(!e||!cur||!$("#sheet").classList.contains("open"))return;const p=d.kategoriler.flatMap(c=>c.urunler).find(x=>x.id===cur.p.id);if(!p)return;const ac=e.querySelector("details[open]");e.outerHTML=alerjenHTML(p);const y=ac&&$("#panel .q-alj details");if(y)y.open=true}
+function aljSayfa(){const S=new Map(),U=MENU.flatMap(c=>c.urunler);U.forEach(p=>p.secenekler.forEach(g=>g.urunler.forEach(x=>S.set(x.id,x))));
+  const tr=(ad,x)=>`<tr><td>${esc(ad)}</td><td>${Array.isArray(x.alj)?aljListe(x.alj,"Yok"):"Bizi arayın"}${x.icerik?`<br><small>${aljSatir(x.icerik)}</small>`:""}</td></tr>`,M=[...S.values()].sort((a,b)=>!!(b.alj&&b.alj.length)-!!(a.alj&&a.alj.length)),L=[...U,...M],gr=U.flatMap(p=>p.secenekler).map(g=>(g.ad||"").trim()).filter(Boolean),ic=gr.length&&gr.every(a=>a.toLocaleLowerCase("tr").includes("içecek"));
+  return `<h3 class="disp">Alerjen ve içerik bilgisi</h3>${ALJ&&ALJ.not?`<p>${aljSatir(ALJ.not)}</p>`:""}${L.some(x=>!Array.isArray(x.alj))?`<p>Listede olmayan bilgi için bizi arayın: ${aljTel()}</p>`:""}<table>${U.map(p=>tr(p.img?p.kisa:guzel(p.ad),p)).join("")}</table>${S.size?`<h4>Menüyle seçilen${ic?" içecekler":"ler"}</h4><table>${M.map(x=>tr(guzel(x.ad),x)).join("")}</table>`:""}${ALJ&&ALJ.t?`<p>Son güncelleme: ${new Date(ALJ.t).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Istanbul"})}</p>`:""}`}
 // --- Yasal metinler (TASLAK: avukat ve mali müşavir kontrol edecek) ---
 const SATICI={unvan:"Can Şencan",vd:"Merter",vkn:"8030308916",mersis:"",eposta:"info@burgerator.com.tr",
   adres:"Talatpaşa Cd. No 62/A, 34100 Bahçelievler / İstanbul",tel:"0212 555 05 15"};
@@ -1170,7 +1171,7 @@ const YASAL={
   <h4>4. Teslimat</h4><p>Sipariş, bildirdiğiniz adrese paket servisle teslim edilir. Gel-al (restorandan teslim alma) hizmeti verilmemektedir. Belirtilen süreler tahminidir; yoğunluk, hava ve trafik durumuna göre değişebilir. Paket servis yalnız listedeki mahallelere ve mahalleye özel minimum tutarın üzerindeki siparişlere yapılır.</p>
   <h4>5. Cayma hakkı</h4><p>Siparişler kişiye özel hazırlanan ve çabuk bozulabilen gıda ürünleri olduğundan, Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesi gereği cayma hakkı bulunmamaktadır. Hazırlanmaya başlanmamış siparişinizi iptal etmek için hemen ${SATICI.tel} numarasını arayabilirsiniz.${ooAcik()?" İptal edilen ya da teslim edilemeyen siparişte online ödediğiniz tutarın tamamı aynı karta iade edilir.":""}</p>
   <h4>6. Ayıplı ürün ve şikayet</h4><p>Ürünle ilgili bir sorun olursa ${SATICI.tel} numarasından bize ulaşın. Şikayetlerinizi, parasal sınırlar içinde yerleşim yerinizdeki Tüketici Hakem Heyeti'ne veya Tüketici Mahkemesi'ne iletebilirsiniz.</p>
-  <h4>7. Alerjenler</h4><p>${esc(ALJ_GENEL)}</p>`,
+  <h4>7. Alerjenler</h4><p>${ALJ&&ALJ.not?aljSatir(ALJ.not):`Alerjen bilgisi ürünün altında ve sayfanın altındaki "Alerjen bilgisi" bağlantısında yazar. Alerjiniz varsa sipariş notuna yazın veya ${SATICI.tel} numarasını arayın.`}</p>`,
  mss:()=>`<h3 class="disp">Mesafeli satış sözleşmesi</h3>
   <h4>Madde 1. Taraflar</h4><p><b>Satıcı:</b></p>${saticiHTML()}<p><b>Alıcı:</b> ${esc($("#ad").value||"[Ad soyad]")}, ${esc($("#tel").value||"[Telefon]")}</p>
   <h4>Madde 2. Konu</h4><p>Bu sözleşme, alıcının burgerator.com.tr üzerinden sipariş verdiği aşağıdaki ürünlerin satışı ve teslimiyle ilgili tarafların hak ve yükümlülüklerini 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği'ne göre düzenler.</p>
@@ -1208,7 +1209,7 @@ const YASAL={
   <h4>Reklam ölçümü (isteğe bağlı)</h4><p>Yalnız izin verirseniz Google Ads etiketi yüklenir. Hangi reklamın sipariş getirdiğini ölçmek için Google'a sipariş numarası ve tutarı gönderilir; ad, telefon ve adres gönderilmez. Google bu amaçla çerez kullanır ve veriler yurt dışına aktarılabilir. İzin vermezseniz etiket hiç yüklenmez.</p>
   <h4>Tercihinizi değiştirme</h4><p>Sayfanın altındaki "Çerez tercihleri" bağlantısından istediğiniz zaman izin verebilir veya izninizi geri alabilirsiniz.</p>
   <h4>İletişim</h4>${saticiHTML()}`,
- alj:()=>`<h3 class="disp">Alerjen ve içerik bilgisi</h3><p>${esc(ALJ_GENEL)}</p><table>${MENU.flatMap(c=>c.urunler).map(p=>{const l=alerjenler(p);return l===null?"":`<tr><td>${esc(p.img?p.kisa:guzel(p.ad))}</td><td>${l.length?esc(l.join(", ")):"—"}</td></tr>`}).join("")}</table><p><i>Taslak liste, işletme tarafından ürün ürün onaylanacaktır.</i></p>`
+ alj:()=>aljSayfa()
 };
 function yasalAc(k){if(!YASAL[k])return;$("#yasal").innerHTML=YASAL[k]();$("#lsheet").classList.add("open");document.body.style.overflow="hidden"}
 // ET1226: panelden açılır (SAAT.etbis); geçerli kayıt sayfası yoksa yazı da yok
