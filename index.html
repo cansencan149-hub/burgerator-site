@@ -930,10 +930,10 @@ document.addEventListener("click",e=>{
 });
 let KONUM=null,MHOTO=false,MHSEC=false;
 let GKEY="",GHATA=0;function haritaOku(){GHATA=0;fetch(API+"/harita").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{GKEY=(j&&j.key)||GKEY;if(GKEY)try{render()}catch(e){}}).catch(()=>{GHATA=1})}haritaOku();
-const REST={lat:41.008292,lng:28.864308};
+const REST={lat:41.008292,lng:28.864308},REST_ILK={...REST},ARAS_ILK={south:40.95,west:28.74,north:41.07,east:28.95};let ARAS=ARAS_ILK;/*MB0101*/
 const uzak=(p)=>{const R=6371,la1=REST.lat*Math.PI/180,la2=p.lat*Math.PI/180,dl=(p.lng-REST.lng)*Math.PI/180;return R*Math.acos(Math.min(1,Math.sin(la1)*Math.sin(la2)+Math.cos(la1)*Math.cos(la2)*Math.cos(dl)))};
 const nrm=s=>String(s||"").toLocaleLowerCase("tr").replace(/\b(mahallesi|mah\.?|mh\.?)\s*$/,"").replace(/[^\p{L}\p{N}]/gu,"");
-const ILCELER=[...new Set(BOLGE.map(b=>nrm(b[0])))];
+let ILCELER=[];const blVar=()=>BOLGE.filter(b=>!b[8]),blIlce=()=>{ILCELER=[...new Set(blVar().map(b=>nrm(b[0])))]};blIlce();/*MB0101: b[8] listeden çıkarılan mahalle, b[9] il*/
 // --- Google: adres tahmini + harita pini (anahtar yoksa eski düz form çalışır) ---
 let G=null,gyuk=null,MAP=null,GEO=null,TOKEN=null,acList=[],acSel=-1,acT=0,geoT=0,MHUYUM=null; // MHUYUM: null=bilinmiyor, {ok,ad,idx,ilce}
 function gLoad(){if(!GKEY)return Promise.resolve(null);if(gyuk)return gyuk;
@@ -959,8 +959,8 @@ const noSade=x=>String(x||"").replace(/^\s*no\s*[:.]?\s*(?=\d)/i,""); // Google 
 function adrDoldur(sk,no){no=noSade(no);const S=$("#sokak"),N=$("#bina");
   if(sk&&(!S.value.trim()||S.value===OTOADR.s)){S.value=sk;OTOADR.s=sk}
   if(!N.value.trim()||N.value===OTOADR.b){N.value=no||"";OTOADR.b=no||""}}
-function mhAyarla(mah,ilce,p){const nm=nrm(mah),ni=nrm(ilce),es=b=>{const x=nrm(b[1]);return x===nm||x.startsWith(nm)||nm.startsWith(x)};
-  let idx=nm?BOLGE.findIndex(b=>nrm(b[1])===nm&&(!ni||nrm(b[0])===ni)):-1;if(idx<0&&nm)idx=BOLGE.findIndex(b=>es(b)&&(!ni||nrm(b[0])===ni));if(idx<0&&nm&&!ni)idx=BOLGE.findIndex(es);
+function mhAyarla(mah,ilce,p){const nm=nrm(mah),ni=nrm(ilce),es=b=>{const x=nrm(b[1]);return !b[8]&&x!==""&&(x===nm||x.startsWith(nm)||nm.startsWith(x))};
+  let idx=nm?BOLGE.findIndex(b=>!b[8]&&nrm(b[1])===nm&&(!ni||nrm(b[0])===ni)):-1;if(idx<0&&nm)idx=BOLGE.findIndex(b=>es(b)&&(!ni||nrm(b[0])===ni));if(idx<0&&nm&&!ni)idx=BOLGE.findIndex(es);
   MHUYUM={ad:mah,ilce,idx,disari:!!ilce&&!ILCELER.includes(nrm(ilce)),km:uzak(p)}}
 async function pinOku(){if(!MAP||!GEO||!pinAktif)return;const c=MAP.getCenter(),p={lat:+c.lat().toFixed(6),lng:+c.lng().toFixed(6)};KONUM=p;kayitliAyir(p);
   const k=p.lat.toFixed(4)+","+p.lng.toFixed(4);if(k===sonPin){mhKontrol();return}sonPin=k;
@@ -1022,7 +1022,7 @@ function pinEngel(){if(!GKEY||!KONUM||!MHUYUM||!MHUYUM.ad)return "";const m=MHUY
 function oneriUygun(x){const parca=(x.secondaryText?.text||"").split(/[,\/]/).map(t=>t.trim()).filter(Boolean);
   const ii=parca.findLastIndex(t=>ILCELER.includes(nrm(t)));
   if(ii<0)return false;if(ii===0)return true;const mah=nrm(parca[ii-1]),il=nrm(parca[ii]);
-  if(!mah)return true;return BOLGE.some(b=>{const y=nrm(b[1].replace(/ Mh\.$/,""));return nrm(b[0])===il&&(y===mah||y.startsWith(mah)||mah.startsWith(y))})}
+  if(!mah)return true;return blVar().some(b=>{const y=nrm(b[1].replace(/ Mh\.$/,""));return nrm(b[0])===il&&(y===mah||y.startsWith(mah)||mah.startsWith(y))})}
 function acKapat(){$("#acl").hidden=true;$("#sokak").setAttribute("aria-expanded","false");acSel=-1}
 function acCiz(){const ul=$("#acl");if(!acList.length){acKapat();return}
   ul.innerHTML=acList.map((p,i)=>`<li role="option" data-i="${i}" class="${i===acSel?"on":""}">${qi("konum")}<span>${esc(p.mainText?.text||p.text?.text||"")}<small>${esc(p.secondaryText?.text||"")}</small></span></li>`).join("")+'<li class="gl" aria-hidden="true">Google</li>';
@@ -1031,7 +1031,7 @@ $("#sokak").addEventListener("input",()=>{clearTimeout(acT);const q=$("#sokak").
   acT=setTimeout(async()=>{const g=await gLoad();if(!g)return;TOKEN=TOKEN||new g.pl.AutocompleteSessionToken();
     const b=st.mh!==""?BOLGE[+st.mh]:null;
     try{const {suggestions}=await g.pl.AutocompleteSuggestion.fetchAutocompleteSuggestions({input:q,sessionToken:TOKEN,language:"tr",region:"tr",includedRegionCodes:["tr"],
-        locationRestriction:{south:40.95,west:28.74,north:41.07,east:28.95},origin:REST});
+        locationRestriction:ARAS,origin:REST});
       if($("#sokak").value.trim()!==q)return;const tum=(suggestions||[]).map(x=>x.placePrediction).filter(Boolean),bizim=tum.filter(oneriUygun);acList=bizim.slice(0,5);acSel=-1;acCiz()}catch(e){acList=[];acKapat()}},250)});
 $("#sokak").addEventListener("keydown",e=>{if($("#acl").hidden)return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();acSel=(acSel+(e.key==="ArrowDown"?1:-1)+acList.length)%acList.length;acCiz()}
@@ -1062,11 +1062,14 @@ addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#mcart").onclick=()=>{$("#csheet").classList.add("open");document.body.style.overflow="hidden";tbCiz()};
 
 
-function mhListe(){$("#mh").innerHTML='<option value="">Mahallenizi seçin</option>'+[...new Set(BOLGE.map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<optgroup label="${il}">${BOLGE.map((b,i)=>[b,i]).filter(([b])=>b[0]===il).sort((x,y)=>x[0][1].localeCompare(y[0][1],"tr")).map(([b,i])=>`<option value="${i}"${b[4]&&!ygIleri(i)?" disabled":""}>${b[1].replace(/ Mh\.$/,"")} · ${ygIleri(i)?"en erken "+b[7][0]+" · min. "+b[2]+" ₺":b[4]?(b[5]?"yoğunluk, şu an teslimat yok":"şu an servis yok"):"min. "+b[2]+" ₺"}</option>`).join("")}</optgroup>`).join("");
+function mhListe(){$("#mh").innerHTML='<option value="">Mahallenizi seçin</option>'+[...new Set(blVar().map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<optgroup label="${esc(il)}">${BOLGE.map((b,i)=>[b,i]).filter(([b])=>b[0]===il&&!b[8]).sort((x,y)=>x[0][1].localeCompare(y[0][1],"tr")).map(([b,i])=>`<option value="${i}"${b[4]&&!ygIleri(i)?" disabled":""}>${esc(b[1].replace(/ Mh\.$/,""))} · ${ygIleri(i)?"en erken "+b[7][0]+" · min. "+b[2]+" ₺":b[4]?(b[5]?"yoğunluk, şu an teslimat yok":"şu an servis yok"):"min. "+b[2]+" ₺"}</option>`).join("")}</optgroup>`).join("");
 $("#mh").value=st.mh}
 mhListe();
 // Panelden değişen min. tutar / süre / kapalı mahalleler (panel.burgerator.com.tr)
-function bolgeUygula(L){if(!Array.isArray(L))return;for(const x of L){const b=BOLGE[x.i];if(!b||b[1]!==x.mahalle)continue;b[2]=x.min;b[3]=x.sure;b[4]=!!x.kapali;b[5]=!!x.yogun;b[6]=x.normal||""/*DB1221*/;b[7]=Array.isArray(x.ileri)?x.ileri.slice(0,4).map(String).filter(q=>/^\d\d:\d\d$/.test(q)):null/*AY1221*/}mhListe();try{render();mhKontrol()}catch(e){}}
+function bolgeUygula(L){if(!Array.isArray(L)||!L.length||L.length>2000||!L.every((x,i)=>x&&x.i===i&&typeof x.mahalle==="string"))return;
+  // MB0101: liste panelden gelir; sıra numarası kalıcıdır, çıkarılan mahalle (yok) adı için durur
+  const ek=BOLGE[+st.mh];BOLGE.length=0;for(const x of L)BOLGE.push([String(x.ilce||""),x.mahalle,+x.min||0,x.sure,!!x.kapali,!!x.yogun,x.normal||""/*DB1221*/,Array.isArray(x.ileri)?x.ileri.slice(0,4).map(String).filter(q=>/^\d\d:\d\d$/.test(q)):null/*AY1221*/,!!x.yok,x.il==null?"İstanbul":String(x.il)]);
+  if(st.mh!==""&&(!BOLGE[+st.mh]||ek&&ek[1]!==BOLGE[+st.mh][1]))st.mh="";blIlce();mhListe();try{render();mhKontrol()}catch(e){}}
 try{bolgeUygula(JSON.parse(localStorage.getItem("bgr-bolge")||"null"))}catch(e){}
 function bolgeOku(){fetch(API+"/bolgeler").then(r=>r.json()).then(L=>{if(!Array.isArray(L))return;try{localStorage.setItem("bgr-bolge",JSON.stringify(L))}catch(e){}bolgeUygula(L)}).catch(()=>{});}bolgeOku();
 let MHMAN=null;
@@ -1083,7 +1086,7 @@ const ISL_AD="Burgerator",islAd=()=>String(ISL.ad||ISL_AD),islT=()=>String(ISL.t
   islAlan=()=>{const a=location.hostname.replace(/^www\./,"");return /(^|\.)burgerator\.com\.tr$|^localhost$|workers\.dev$|github\.io$/.test(a)?"burgerator.com.tr":a},
   islIz=()=>{const i=ISL.satici||ISL.tel||ISL.adres?JSON.stringify([ISL.satici,ISL.tel,ISL.adres]):"";return i?"-"+(([...i].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt(0)|0,7))>>>0).toString(16):""};
 function islAl(o){if(!o||typeof o!=="object")return;const y=o;if(JSON.stringify(y)===JSON.stringify(ISL))return;ISL=y;try{localStorage.setItem("bgr-isl",JSON.stringify(y))}catch(e){}islYaz()}
-function islYaz(){Object.assign(SATICI,SATICI_ILK,ISL.satici||{},ISL.adres?{adres:ISL.adres}:{},{tel:islTel()});kvkkYaz();const ilk=islAd()===ISL_AD,$$=q=>document.querySelectorAll(q);
+function islYaz(){{const h=ISL.harita&&isFinite(ISL.harita.lat)&&isFinite(ISL.harita.lng)?ISL.harita:null,k=h&&Array.isArray(h.kutu)&&h.kutu.length===4&&h.kutu.every(isFinite)?h.kutu:null;Object.assign(REST,h?{lat:h.lat,lng:h.lng}:REST_ILK);ARAS=k?{south:k[0],west:k[1],north:k[2],east:k[3]}:h?{south:h.lat-.1,west:h.lng-.13,north:h.lat+.1,east:h.lng+.13}:ARAS_ILK}/*MB0101*/Object.assign(SATICI,SATICI_ILK,ISL.satici||{},ISL.adres?{adres:ISL.adres}:{},{tel:islTel()});kvkkYaz();const ilk=islAd()===ISL_AD,$$=q=>document.querySelectorAll(q);
   $$("[data-itel]").forEach(a=>{a.href=islTelH();if(a.hasAttribute("aria-label"))a.setAttribute("aria-label","Telefonla sipariş: "+islTel())});$$("[data-iteln]").forEach(x=>{x.textContent=islTel()});
   $$("[data-iekle]").forEach(x=>{x.textContent=ilk?"Burgerator’u telefonunuza uygulama gibi ekleyin":"Siteyi telefonunuza uygulama gibi ekleyin"});
   $$(".q-wm").forEach(x=>{x.textContent=ilk?"burgerator":islAd();x.style.cssText=ilk?(x.style.display==="none"?"display:none":""):"font-family:inherit;line-height:1.1;overflow:hidden;display:"+(x.style.display==="none"?"none":"-webkit-box")+";-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere"});$$(".q-wmi").forEach(x=>{x.alt=islAd()});
@@ -1189,7 +1192,7 @@ const SOZ_SURUM="2026-12-28",SOZ_SURUM_OO="2026-12-28-online";
 function saticiHTML(){return `<table><tr><td>Unvan</td><td>${esc(SATICI.unvan)}</td></tr><tr><td>Adres</td><td>${esc(SATICI.adres)}</td></tr><tr><td>Telefon</td><td>${esc(SATICI.tel)}</td></tr><tr><td>E-posta</td><td>${esc(SATICI.eposta)}</td></tr><tr><td>Vergi dairesi / no</td><td>${esc(SATICI.vd)} / ${esc(SATICI.vkn)}</td></tr>${SATICI.mersis?`<tr><td>MERSİS</td><td>${esc(SATICI.mersis)}</td></tr>`:""}</table>`}
 function siparisOzetHTML(){const {sub,b}=totals(),e=syEt(),t0=sub-e.I,pind=ppInd(t0),oind=odulIndirim(t0-pind);
   const sat=st.cart.map(l=>{const t=satir(l);return `<tr><td>${l.q} × ${esc(l.ad)}${l.opt.length?" ("+esc(l.opt.join(", "))+")":""}</td><td style="text-align:right">${t==null?"—":tl(t)}</td></tr>`}).join("")+(e.H?`<tr><td>1 × ${esc(e.H.ad)} (hediye)</td><td style="text-align:right">0,00 ₺</td></tr>`:"")+(e.I?`<tr><td>Kampanya indirimi</td><td style="text-align:right">−${tl(e.I)}</td></tr>`:"");
-  const adr=st.mode==="paket"?esc([$("#sokak").value,$("#bina").value&&"No:"+$("#bina").value,$("#daire").value&&"D:"+$("#daire").value].filter(Boolean).join(" ")+(b?", "+b[1].replace(/ Mh\.$/,"")+" Mah., "+b[0]+" / İstanbul":"")):"Gel-al: "+esc(SATICI.adres);
+  const adr=st.mode==="paket"?esc([$("#sokak").value,$("#bina").value&&"No:"+$("#bina").value,$("#daire").value&&"D:"+$("#daire").value].filter(Boolean).join(" ")+(b?", "+b[1].replace(/ Mh\.$/,"")+" Mah., "+b[0]+(b[9]===""?"":" / "+(b[9]||"İstanbul")):"")):"Gel-al: "+esc(SATICI.adres);
   return `<table>${sat||'<tr><td>Sepet boş</td><td></td></tr>'}${pind?`<tr><td>Parapuan</td><td style="text-align:right">−${tl(pind)}</td></tr>`:""}${oind?`<tr><td>Kupon</td><td style="text-align:right">−${tl(oind)}</td></tr>`:""}<tr><td>Teslimat ücreti</td><td style="text-align:right">Ücretsiz</td></tr><tr><td><b>Toplam (KDV dahil)</b></td><td style="text-align:right"><b>${tl(t0-pind-oind)}</b></td></tr></table>
    <p>Teslimat: ${adr||"—"}<br>Ödeme: ${ooSecili()?"kartla online, sipariş anında":ppSifir()?"kapıda ödeme yok, tamamı "+(pind&&oind?"parapuan ve kuponla":pind?"parapuanla":"kuponla"):"kapıda "+esc(odemeAd($("input[name=pay]:checked")?.value))}<br>${st.mode==="paket"&&st.zaman==="ileri"&&st.ileri?"Teslim zamanı: "+esc(ileriYaz(st.ileri)):"Tahmini süre: "+(st.mode==="paket"?(b?teslimSure(b):"adrese göre 15–45")+" dakika":"yaklaşık 10 dakika")}</p>`}
 const YASAL={
@@ -1223,7 +1226,7 @@ const YASAL={
   <h4>Süre</h4><p>Mahallenize göre tahmini süre aşağıdadır. Yoğunluk, hava ve trafik süreyi uzatabilir. İleri bir saat de seçebilirsiniz.</p>
   <h4>Saatler</h4><p>${saatMetni()}</p>
   <h4>Ürün hazırlanamazsa</h4><p>Sizi telefonla arar ve siparişi iptal ederiz. Sorularınız için: ${SATICI.tel}.</p>
-  <h4>Teslimat bölgeleri</h4>${[...new Set(BOLGE.map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<p><b>${esc(il)}</b></p><table>${BOLGE.filter(b=>b[0]===il).sort((a,b)=>a[1].localeCompare(b[1],"tr")).map(b=>`<tr><td>${esc(b[1].replace(/ Mh\.$/,""))}</td><td style="text-align:right">${b[4]?"Şu an kapalı":`en az ${b[2]} ₺ · ${esc(teslimSure(b))} dk`}</td></tr>`).join("")}</table>`).join("")}`,
+  <h4>Teslimat bölgeleri</h4>${[...new Set(blVar().map(b=>b[0]))].sort((a,b)=>a.localeCompare(b,"tr")).map(il=>`<p><b>${esc(il)}</b></p><table>${blVar().filter(b=>b[0]===il).sort((a,b)=>a[1].localeCompare(b[1],"tr")).map(b=>`<tr><td>${esc(b[1].replace(/ Mh\.$/,""))}</td><td style="text-align:right">${b[4]?"Şu an kapalı":`en az ${b[2]} ₺ · ${esc(teslimSure(b))} dk`}</td></tr>`).join("")}</table>`).join("")}`,
  rehber:()=>`<h3 class="disp">Nasıl sipariş verilir?</h3>
   <h4>1. Ürünlerinizi seçin</h4><p>Sepette adet ve seçimleri değiştirebilirsiniz.</p>
   <h4>2. Adres, zaman ve iletişim</h4><p>Her adımı “Değiştir”e dokunarak düzeltebilirsiniz.</p>
@@ -1384,7 +1387,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-coileri]")
 function scEsitle(){$$(".q-sc input[type=radio],.q-ykl input").forEach(i=>{const c=i.closest(".q-sc,.q-ykl label");if(c)c.classList.toggle("on",i.checked)})}
 document.addEventListener("change",e=>{if(e.target.type==="radio"&&e.target.closest(".q-sc,.q-ykl")){scEsitle();if(e.target.name==="pay"){ODSEC=true;try{localStorage.setItem("bgr-pay",e.target.value)}catch(x){}if(ooVar()){ooEk();render()}}}});
 function sepetParca(yer){
-  const {sub,cnt,b,bozuk}=totals(),masa=st.mode==="masa",enAz=Math.min(...BOLGE.map(x=>x[2]));
+  const {sub,cnt,b,bozuk}=totals(),masa=st.mode==="masa",enAz=(blVar().length?Math.min(...blVar().map(x=>x[2])):0);
   if(!cnt)return{govde:`<div class="q-bos"><span class="q-bi">${qi("sepet")}</span><h3>Sepetiniz boş</h3><p>Menüden bir burger seçin.</p><button type="button" class="q-btn" data-close>Menüye dön</button></div>`,alt:""};
   const esik=st.mode==="paket"?(b?b[2]:enAz):0,eksik=Math.max(0,esik-sub);
   const ileriVar=!!(SAAT&&SAAT.ileri&&SAAT.ileri.length),kapali=masa?!!(MASA&&MASA.acik===false):!!(SAAT&&!SAAT.acik)&&!ileriVar;
