@@ -743,7 +743,7 @@ const KAT={"Burger Menüler":["Burger menüler","Hepsi Cajun soslu parmak patate
 const BOLGE=[["Güngören", "Abdurrahman Nafiz Gürman Mh.", 400], ["Güngören", "Akıncılar Mh.", 400], ["Bakırköy", "Ataköy 1. Kısım Mh.", 800], ["Bakırköy", "Ataköy 2-5-6. Kısım Mh.", 800], ["Bakırköy", "Ataköy 3-4-11. Kısım Mh.", 500], ["Bakırköy", "Ataköy 7-8-9-10. Kısım Mh.", 400], ["Bağcılar", "Bağlar Mh.", 3000], ["Bahçelievler", "Bahçelievler Mh.", 300], ["Bakırköy", "Basınköy Mh.", 3000], ["Zeytinburnu", "Beştelsiz Mh.", 3000], ["Küçükçekmece", "Beşyol Mh.", 3000], ["Bakırköy", "Cevizlik Mh.", 800], ["Bahçelievler", "Cumhuriyet Mh.", 400], ["Bahçelievler", "Çobançeşme Mh.", 500], ["Bahçelievler", "Fevzi Çakmak Mh.", 500], ["Güngören", "Gençosman Mh.", 2000], ["Güngören", "Güneştepe Mh.", 1200], ["Güngören", "Güven Mh.", 400], ["Güngören", "Haznedar Mh.", 400], ["Bahçelievler", "Hürriyet Mh.", 400], ["Küçükçekmece", "İnönü Mh.", 3000], ["Küçükçekmece", "Kartaltepe Mh.", 3000], ["Bakırköy", "Kartaltepe Mh.", 400], ["Zeytinburnu", "Kazlıçeşme Mh.", 3000], ["Bahçelievler", "Kocasinan Merkez Mh.", 400], ["Bağcılar", "Mahmutbey Mh.", 3500], ["Zeytinburnu", "Maltepe Mh.", 3000], ["Güngören", "Mareşal Çakmak Mh.", 400], ["Güngören", "Mehmet Nesih Özmen Mh.", 400], ["Bağcılar", "Merkez Mh.", 3000], ["Güngören", "Merkez Mh.", 2000], ["Zeytinburnu", "Merkezefendi Mh.", 2000], ["Bakırköy", "Osmaniye Mh.", 400], ["Bakırköy", "Sakızağacı Mh.", 800], ["Güngören", "Sanayi Mh.", 1200], ["Zeytinburnu", "Seyitnizam Mh.", 2000], ["Bahçelievler", "Siyavuşpaşa Mh.", 400], ["Bahçelievler", "Soğanlı Mh.", 400], ["Bakırköy", "Şenlikköy Mh.", 2000], ["Bahçelievler", "Şirinevler Mh.", 400], ["Zeytinburnu", "Telsiz Mh.", 3000], ["Küçükçekmece", "Tevfik Bey Mh.", 2000], ["Güngören", "Tozkoparan Mh.", 1200], ["Zeytinburnu", "Veliefendi Mh.", 2000], ["Bahçelievler", "Yenibosna Merkez Mh.", 500], ["Bağcılar", "Yenigün Mh.", 1200], ["Bakırköy", "Yenimahalle Mh.", 800], ["Bakırköy", "Yeşilköy Mh.", 2000], ["Bakırköy", "Yeşilköy SB Mh.", 2000], ["Bakırköy", "Yeşilyurt Mh.", 2000], ["Bağcılar", "Yıldıztepe Mh.", 1200], ["Bahçelievler", "Zafer Mh.", 800], ["Bakırköy", "Zeytinlik Mh.", 800], ["Bakırköy", "Zuhuratbaba Mh.", 400]];
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let DIL=""/*KQ1231: "" Türkçe, "en" İngilizce*/;const DIL_IZ="c19c8bfa8a",tl=n=>(Number(n)||0).toLocaleString(DIL?"en-US":"tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺";
+let DIL=""/*KQ1231: "" Türkçe, "en" İngilizce*/;const DIL_IZ="1a0f483884",tl=n=>(Number(n)||0).toLocaleString(DIL?"en-US":"tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const guzel=s=>String(s).toLocaleLowerCase("tr").replace(/(^|[\s(])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase("tr")).replace(/(\d)\s?Ml\b/g,"$1 ml").replace(/\bSprıte\b/g,"Sprite").replace(/\bBbq\b/g,"BBQ").replace(/\bMozarella\b/g,"Mozzarella").replace(/\bTurffle\b/g,"Truffle");/*UP1221*/
 const kisa=s=>guzel(String(s).replace(/\s*(burger\s*)?men[üu]$/i,"").replace(/\s*burger$/i,"").trim());
@@ -1231,13 +1231,14 @@ document.addEventListener("click",e=>{const y=e.target.closest("[data-yasal]");i
 // --- 5) Üye olmayan siparişte telefon doğrulama (kapıda ödeme sahte sipariş önlemi) ---
 const TO_K="bgr-telonay";const T_={adim:"gonder",tel:"",testKod:"",hata:"",bekle:false};
 function telOnayAl(tel){try{const o=JSON.parse(localStorage.getItem(TO_K)||"null");return o&&o.tel===tel?o.token:null}catch(e){return null}}
+const tdogKodsuz=()=>T_.izin&&T_.izin===T_.tel?`<p><button class="q-lnk" type="button" id="tkodsuz" ${T_.bekle?"disabled":""}>SMS gelmedi, kodsuz devam et</button></p>`:"";/*SB0101*/
 function tdogHTML(){const err=T_.hata?`<div class="q-serr" role="alert">${esc(T_.hata)}</div>`:"";
   if(T_.adim==="gonder")return `<h1 class="q-b">Telefonunuzu doğrulayalım</h1><p>${ooSecili()?"Siparişlerde":"Kapıda ödemeli siparişlerde"} numaranın size ait olduğunu bir kez doğruluyoruz. <b>${telGoster(T_.tel)}</b> numarasına SMS ile 4 haneli kod göndereceğiz. Bu cihazda 30 gün tekrar sorulmaz.</p>${err}
-    <button class="q-btn" type="button" id="tkod" ${T_.bekle?"disabled":""}>${T_.bekle?"Gönderiliyor…":"Kod gönder"}</button><p>Üye olursanız her siparişte parapuan da kazanırsınız: <button class="q-lnk" type="button" data-uye>telefonla giriş yapın</button>.</p>`;
+    <button class="q-btn" type="button" id="tkod" ${T_.bekle?"disabled":""}>${T_.bekle?"Gönderiliyor…":"Kod gönder"}</button>${tdogKodsuz()}<p>Üye olursanız her siparişte parapuan da kazanırsınız: <button class="q-lnk" type="button" data-uye>telefonla giriş yapın</button>.</p>`;
   const t=T_.testKod?`<div class="q-uy q-n">${qi("bilgi")}<div><b>Test modu</b><small>SMS gönderilmedi, kodunuz ${T_.testKod}</small></div></div>`:"";
   return `<h1 class="q-b">Kodu girin</h1><p><b>${telGoster(T_.tel)}</b> numarasına gönderdiğimiz kodu yazın.</p>${t}${err}
     <div class="q-al"><label for="tkodi">Kod (2 dakika geçerli)</label><input id="tkodi" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="••••"></div>
-    <button class="q-btn" type="button" id="tdog2" ${T_.bekle?"disabled":""}>${T_.bekle?"Kontrol ediliyor…":"Doğrula ve siparişi gönder"}</button>`}
+    <button class="q-btn" type="button" id="tdog2" ${T_.bekle?"disabled":""}>${T_.bekle?"Kontrol ediliyor…":"Doğrula ve siparişi gönder"}</button>${tdogKodsuz()}`}
 const PPK={tel:"",t:0,n:0};
 function ppKodCiz(){const g=$("#ppkg");if(!g||!T_.puan)return;const k=g.value,x=$(".q-kdk");x.classList.toggle("h",!!T_.hata);x.classList.toggle("b",!!T_.bekle);x.querySelectorAll("span").forEach((y,i)=>{y.textContent=k[i]||"";y.classList.toggle("on",!T_.hata&&i===k.length)});
   $("#ppkh").textContent=T_.hata;$("#ppkt").innerHTML=T_.testKod?"Test modu: SMS gönderilmedi, kodunuz "+esc(T_.testKod):"";
@@ -1250,7 +1251,7 @@ function ppKodAc(){const tel=telNo();if(!/^5\d{9}$/.test(tel)){adimAc("iletisim"
   $("#tsheet").classList.add("open");document.body.style.overflow="hidden";$("#ppkg").focus();if(PPK.tel!==tel||Date.now()-PPK.t>30e3)ppKodGonder();else ppKodCiz()}
 async function ppKodGonder(){const tel=T_.tel,n=++PPK.n;Object.assign(T_,{hata:"",testKod:"",gonderiyor:true});const g=$("#ppkg");if(g){g.value="";g.focus()}ppKodCiz();
   const d=await api("/tel/kod",{tel},20000).catch(()=>({ok:false,hata:"Bağlantı kurulamadı. Kodu yeniden isteyin."}));if(n!==PPK.n)return;T_.gonderiyor=false;
-  if(d.ok&&d.kodsuz){close();saatYukle();tost("Parapuan şu an kullanılamıyor. Puanınız duruyor.");return}
+  if(d.ok&&d.kodsuz||d.kodYok/*SB0101*/){close();saatYukle();tost("Parapuan şu an kullanılamıyor. Puanınız duruyor.");return}
   if(d.ok){PPK.tel=tel;PPK.t=Date.now();T_.testKod=d.kod||""}else{T_.hata=d.hata||"Kod gönderilemedi.";if(/30 saniye/.test(T_.hata)){PPK.tel=tel;PPK.t=Date.now()}}ppKodCiz()}
 async function ppKodBak(kod){const tel=T_.tel;T_.bekle=true;T_.kod=kod;T_.hata="";ppKodCiz();const d=await api("/tel/dogrula",{tel,kod,puan:true,ad:$("#ad").value.trim()},20000).catch(()=>({ok:false,hata:"Bağlantı kurulamadı. Kodu yeniden yazın."}));T_.bekle=false;
   const g=$("#ppkg");if(!d.ok){T_.hata=d.kalan>0?`Kod yanlış. ${d.kalan} deneme hakkınız kaldı.`:d.kalan===0?"Kod yanlış. Yeni kod isteyin.":d.hata||"Doğrulanamadı.";if(g){g.value="";ppKodCiz();g.focus()}return}
@@ -1267,7 +1268,10 @@ for(const o of ["focusin","click"])$("#tdog").addEventListener(o,e=>{const g=e.t
 $("#tdog").addEventListener("click",e=>{if(e.target.id==="ppkyen"){e.stopImmediatePropagation();ppKodGonder()}});
 function telDogrulaAc(tel){Object.assign(T_,{puan:false,adim:"gonder",tel,testKod:"",hata:"",bekle:false});$("#tdog").innerHTML=tdogHTML();$("#tsheet").classList.add("open");document.body.style.overflow="hidden"}
 $("#tdog").addEventListener("click",async e=>{const yen=()=>{$("#tdog").innerHTML=tdogHTML()};
+  if(e.target.id==="tkodsuz"){T_.kodsuz=T_.tel;close();send();return}/*SB0101*/
   if(e.target.id==="tkod"){T_.bekle=true;T_.hata="";yen();const d=await api("/tel/kod",{tel:T_.tel});T_.bekle=false;
+    if(d.kodYok){SAAT={...SAAT,kodYok:true};close();send();return}/*SB0101: kod gönderilemiyor, sipariş beklemez*/
+    if(d.belirsiz||d.kodsuzOl)T_.izin=T_.tel;
     if(!d.ok){T_.hata=d.hata||"Kod gönderilemedi.";yen();return}T_.adim="kod";T_.testKod=d.kod||"";yen();setTimeout(()=>$("#tkodi")&&$("#tkodi").focus(),50);return}
   if(e.target.id==="tdog2"){const kod=$("#tkodi").value.replace(/\D/g,"");if(kod.length!==4){T_.hata="4 haneli kodu yazın.";yen();return}
     T_.bekle=true;T_.hata="";yen();const d=await api("/tel/dogrula",{tel:T_.tel,kod});T_.bekle=false;
@@ -2209,7 +2213,7 @@ async function send(){
   else if(ooSecili()&&ooEpostaHata()){err=ooEpostaHata();const x=$("#eposta");if(x)x.focus()}
   else if(!masa&&!$("#sozk").checked)err="Ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylayın.";
   $("#ferr").textContent=err;if(err){HUNI("eksik",err);return}
-  const telOnay=UYE||masa?null:telOnayAl(tel);if(!masa&&!UYE&&!telOnay&&!smsYok()){telDogrulaAc(tel);return}
+  const telOnay=UYE||masa?null:telOnayAl(tel);if(!masa&&!UYE&&!telOnay&&!smsYok()&&!(SAAT&&SAAT.kodYok)&&T_.kodsuz!==tel/*SB0101*/){telDogrulaAc(tel);return}
   // Can 2026-12-14: masa siparişi yalnız restoranda (konum sunucuda da kontrol edilir; panelden kapatılabilir)
   let masaKonum=null;if(masa&&MASA&&MASA.konum!==false){gonderiliyor=true;const b0=sendBtn();if(b0){b0.disabled=true;b0.textContent="Konumunuz kontrol ediliyor…"}const mk=await masaKonumAl();gonderiliyor=false;if(!mk.ok){render();HUNI("eksik","Masa: konum alınamadı");hataEkran(mk.izin?"konum":"konumyok",mk.hata);return}masaKonum=mk.k}
   HUNI("gonder");gonderiliyor=true;const btn=sendBtn();btn.disabled=true;btn.textContent="Gönderiliyor…";const uzun=setTimeout(()=>{if(gonderiliyor)btn.textContent="Restorana iletiliyor…"},3500);
@@ -2244,7 +2248,7 @@ async function send(){
     if(oo&&!d.ok)ooKartKapat();if(!d.ok&&(d.onlineKapali||d.epostaHata)){if(d.onlineKapali)saatYukle();$("#ferr").textContent=d.hata;return}
     if(!d.ok&&/başka bilgilere ait/.test(d.hata||""))istekSil();
     if(!d.ok&&d.fiyatDegisti){yukle().catch(()=>{});$("#ferr").textContent="Fiyatlar güncellendi"+(d.toplam!=null?"; yeni toplam "+tl(d.toplam):"")+". Sepetinizi kontrol edip yeniden onaylayın.";return}
-    if(!d.ok&&d.telDogrula&&!UYE){try{localStorage.removeItem(TO_K)}catch(x){}gonderiliyor=false;render();telDogrulaAc(tel);return}
+    if(!d.ok&&d.telDogrula&&!UYE){try{localStorage.removeItem(TO_K)}catch(x){}gonderiliyor=false;if(SAAT)SAAT.kodYok=false;T_.kodsuz=T_.izin="";/*SB0101*/render();telDogrulaAc(tel);return}
     if(!d.ok&&Array.isArray(d.ygSaat)&&BOLGE[body.bolge]){const eski=st.yg&&body.ileri?body.ileri.saat:"",S=d.ygSaat.map(String),bb=BOLGE[body.bolge];bb[4]=true;bb[5]=true;bb[7]=S.length?S:null; /*AY1221*/
       if(S.length){st.yg=1;st.ygM=String(body.bolge);st.zaman="ileri";st.ileri={tarih:ygBugun(),saat:S[0]};HUNI("yg-kapali",bb[1]);HUNI("eksik","Yoğunluk: teslim saati değişti");saatYukle();
         $("#ferr").textContent=(eski&&eski!==S[0]?eski+" artık uygun değil. ":"Şu an çok yoğunuz, "+bb[1].replace(/ Mh\.$/,"")+" Mahallesi’ne hemen çıkamıyoruz. ")+"Teslim saatiniz bugün "+S[0]+" oldu. Uygunsa Siparişi planla’ya basın.";return}}
